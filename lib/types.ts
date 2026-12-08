@@ -1,3 +1,7 @@
+// The shape Supabase hands us when it wants to set a login cookie.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type CookieToSet = { name: string; value: string; options: any };
+
 export type FormState = { error?: string; message?: string } | undefined;
 
 export interface Profile {
