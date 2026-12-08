@@ -41,3 +41,37 @@ export interface Announcement {
   created_at: string;
   edited_at: string | null;
 }
+
+export interface Faq {
+  id: string;
+  question: string;
+  answer: string;
+  topic: string;
+  scope_type: "class" | "faculty" | "university";
+}
+
+export type InquiryStatus = "pending" | "answered" | "resolved";
+
+export interface InquirySummary {
+  id: string;
+  subject: string;
+  topic: string;
+  status: InquiryStatus;
+  recipient: "class_rep" | "faculty_rep";
+  created_at: string;
+}
+
+export interface InquiryDetail extends InquirySummary {
+  student_id: string;
+  details: string;
+  followup_count: number;
+  published_faq_id: string | null;
+  resolved_at: string | null;
+}
+
+export interface InquiryMessage {
+  id: string;
+  author_kind: "student" | "rep";
+  body: string;
+  created_at: string;
+}
