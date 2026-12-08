@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* ClassDesk design tokens.
+   Paper and ink, one accent (ink blue), colour used only for meaning. */
+:root {
+  --paper: #faf8f3;
+  --surface: #ffffff;
+  --ink: #14161c;
+  --ink-muted: #565b6b;
+  --accent: #1f3a6e;
+  --accent-contrast: #faf8f3;
+  --accent-tint: #e8ecf4;
+  --hairline: #e4e0d6;
+  --urgent: #8c2f39;
+  --resolved: #2f6b4f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0e1118;
+    --surface: #151923;
+    --ink: #ece9e1;
+    --ink-muted: #a0a5b3;
+    --accent: #8fa8d8;
+    --accent-contrast: #0e1118;
+    --accent-tint: #1b2438;
+    --hairline: #262b38;
+    --urgent: #e48c95;
+    --resolved: #7fc4a0;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-tint: var(--accent-tint);
+  --color-hairline: var(--hairline);
+  --color-urgent: var(--urgent);
+  --color-resolved: var(--resolved);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--hairline);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
