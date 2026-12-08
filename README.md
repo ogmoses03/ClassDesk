@@ -84,7 +84,7 @@ domain you'll want to buy later.
 | `app/auth/confirm` | Where Google and email links land to finish signing in. |
 | `app/onboarding/` | Join a class with name, matric number and class code. |
 | `app/dashboard/` | The student area: Updates, FAQs, Ask a rep, Profile, Notifications. |
-| `lib/supabase/` | The three ways we talk to Supabase (browser, server, middleware). |
+| `lib/supabase/` | The three ways we talk to Supabase (browser, server, session refresh for the middleware). |
 | `middleware.ts` | Keeps sessions fresh and keeps signed-out visitors out of private pages. |
 | `components/` | Shared pieces (buttons, fields, notice card, navigation). |
 
