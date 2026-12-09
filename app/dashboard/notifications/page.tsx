@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatWhen } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { markAllReadAction } from "./actions";
+import { markAllReadAction, openNotificationAction } from "./actions";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Notifications" };
@@ -48,26 +47,18 @@ export default async function NotificationsPage() {
         </div>
       ) : (
         <ul className="mt-5 divide-y divide-hairline rounded-lg border border-hairline bg-surface">
-          {items.map((n) => {
-            const content = (
-              <>
-                <p className={cn("text-base", !n.is_read && "font-semibold")}>{n.title}</p>
-                {n.body ? <p className="text-sm text-muted">{n.body}</p> : null}
-                <p className="mt-1 text-sm text-muted">{formatWhen(n.created_at)}</p>
-              </>
-            );
-            return (
-              <li key={n.id} className="px-4 py-3">
-                {n.link_path ? (
-                  <Link href={n.link_path} className="block">
-                    {content}
-                  </Link>
-                ) : (
-                  content
-                )}
-              </li>
-            );
-          })}
+          {items.map((n) => (
+            <li key={n.id}>
+              <form action={openNotificationAction}>
+                <input type="hidden" name="id" value={n.id} />
+                <button type="submit" className="block w-full px-4 py-3 text-left hover:bg-accent-tint">
+                  <p className={cn("text-base", !n.is_read && "font-semibold")}>{n.title}</p>
+                  {n.body ? <p className="text-sm text-muted">{n.body}</p> : null}
+                  <p className="mt-1 text-sm text-muted">{formatWhen(n.created_at)}</p>
+                </button>
+              </form>
+            </li>
+          ))}
         </ul>
       )}
     </div>

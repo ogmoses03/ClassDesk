@@ -6,8 +6,8 @@ import { BookOpen, Inbox, LayoutDashboard, Megaphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
-  { href: "/rep", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/rep/inbox", label: "Inbox", icon: Inbox, exact: false },
+  { href: "/rep/overview", label: "Overview", icon: LayoutDashboard, exact: false },
   { href: "/rep/announcements", label: "Notices", icon: Megaphone, exact: false },
   { href: "/rep/faqs", label: "FAQs", icon: BookOpen, exact: false },
 ];

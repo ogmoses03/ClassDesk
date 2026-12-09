@@ -18,7 +18,7 @@ export async function setStatusAction(_prev: FormState, formData: FormData): Pro
   });
   if (error) return { error: error.message };
 
-  revalidatePath("/rep");
+  revalidatePath("/rep/overview");
   return { message: "Status updated." };
 }
 
@@ -26,5 +26,5 @@ export async function regenerateCodeAction(formData: FormData): Promise<void> {
   const classId = String(formData.get("class_id") ?? "");
   const supabase = await createClient();
   await supabase.rpc("regenerate_class_code", { p_class_id: classId });
-  revalidatePath("/rep");
+  revalidatePath("/rep/overview");
 }

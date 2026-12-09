@@ -26,7 +26,7 @@ export async function replyAction(_prev: FormState, formData: FormData): Promise
   });
   if (error) return { error: error.message };
 
-  revalidatePath("/rep");
+  revalidatePath("/rep/overview");
   revalidatePath("/rep/inbox");
   revalidatePath(`/rep/inbox/${id}`);
   return { message: "Sent." };
@@ -38,7 +38,7 @@ export async function resolveAsRepAction(formData: FormData): Promise<void> {
   const { error } = await supabase.rpc("resolve_inquiry", { p_inquiry_id: id });
   if (error) redirect(`/rep/inbox/${id}?error=${encodeURIComponent(error.message)}`);
 
-  revalidatePath("/rep");
+  revalidatePath("/rep/overview");
   revalidatePath("/rep/inbox");
   redirect("/rep/inbox");
 }

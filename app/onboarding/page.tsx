@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/viewer";
+import { getHomePath } from "@/lib/home";
 import { Wordmark } from "@/components/wordmark";
 import { JoinForm, RejoinForm } from "./forms";
 
@@ -10,7 +11,7 @@ export default async function OnboardingPage() {
   const { user, profile } = await getViewer();
 
   if (!user) redirect("/login");
-  if (profile && profile.status !== "removed") redirect("/dashboard");
+  if (profile && profile.status !== "removed") redirect(await getHomePath());
 
   const removed = profile?.status === "removed";
   const meta = user.user_metadata as { full_name?: string; name?: string } | undefined;

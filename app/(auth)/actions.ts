@@ -56,7 +56,8 @@ export async function logInAction(_prev: FormState, formData: FormData): Promise
     return { error: "That email and password do not match." };
   }
 
-  redirect("/dashboard");
+  // The home page sends reps to their inbox and everyone else to their updates.
+  redirect("/");
 }
 
 export async function resendConfirmationAction(

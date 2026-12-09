@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/viewer";
 import type { InquiryDetail, InquiryMessage } from "@/lib/types";
 import { RECIPIENT_LABEL, TOPIC_LABEL } from "@/lib/labels";
 import { formatWhen } from "@/lib/format";
-import { ChatDock } from "@/components/chat-dock";
+import { ChatHeader } from "@/components/chat-header";
+import { ChatMenu, menuItemClass } from "@/components/chat-menu";
+import { ChatScreen } from "@/components/chat-screen";
 import { ChatThread, type ChatMessage } from "@/components/chat-thread";
-import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { flagStudentAction, resolveAsRepAction } from "./actions";
@@ -21,11 +21,6 @@ interface Detail extends InquiryDetail {
   classes: { level: number; departments: { name: string } } | null;
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "S") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
-}
-
 export default async function RepInquiryPage({
   params,
   searchParams,
@@ -35,6 +30,7 @@ export default async function RepInquiryPage({
 }) {
   const { id } = await params;
   const { error: actionError, flagged } = await searchParams;
+  const { profile: me } = await getViewer();
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -68,86 +64,74 @@ export default async function RepInquiryPage({
     })),
   ];
 
+  const subtitle = [
+    inquiry.profiles?.matric_number,
+    inquiry.classes ? `${inquiry.classes.departments.name}, Part ${inquiry.classes.level}` : null,
+    `${TOPIC_LABEL[inquiry.topic] ?? inquiry.topic} to ${RECIPIENT_LABEL[inquiry.recipient]}`,
+    `started ${formatWhen(inquiry.created_at)}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const header = (
+    <ChatHeader
+      backHref="/rep/inbox"
+      backLabel="Back to the inbox"
+      name={studentName}
+      subtitle={subtitle}
+      actions={
+        <ChatMenu>
+          {inquiry.status !== "resolved" ? (
+            <form action={resolveAsRepAction}>
+              <input type="hidden" name="id" value={inquiry.id} />
+              <button type="submit" role="menuitem" className={menuItemClass}>
+                Mark resolved without replying
+              </button>
+            </form>
+          ) : null}
+          <details className="rounded-lg">
+            <summary className={`${menuItemClass} cursor-pointer list-none`}>Report this student</summary>
+            <form action={flagStudentAction} className="space-y-2 px-3 pb-2 pt-1">
+              <input type="hidden" name="id" value={inquiry.id} />
+              <input type="hidden" name="student_id" value={inquiry.student_id} />
+              <p className="text-xs text-muted">
+                For abusive or spam questions. The student cannot send new questions for 7 days. The Super Admin can
+                review or lift it.
+              </p>
+              <Input name="reason" placeholder="Reason (optional)" maxLength={500} aria-label="Reason" />
+              <Button type="submit" variant="secondary" className="h-9 w-full px-3 text-sm">
+                Pause for 7 days
+              </Button>
+            </form>
+          </details>
+        </ChatMenu>
+      }
+    />
+  );
+
+  const footer =
+    inquiry.status === "resolved" ? (
+      <p className="text-center text-sm text-muted">
+        This conversation is resolved.
+        {inquiry.published_faq_id ? " Its answer was published to the FAQ." : ""}
+      </p>
+    ) : (
+      <ReplyForm inquiryId={inquiry.id} subject={inquiry.subject} />
+    );
+
   return (
-    <div>
-      <Link href="/rep/inbox" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-        <ChevronLeft size={16} aria-hidden="true" /> Inbox
-      </Link>
-
-      <div className="mt-3 flex items-center gap-3 border-b border-hairline pb-4">
-        <div
-          aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-tint font-serif text-lg font-semibold text-accent"
-        >
-          {initials(studentName)}
-        </div>
-        <div className="min-w-0">
-          <h1 className="truncate font-serif text-xl font-semibold">{studentName}</h1>
-          <p className="truncate text-sm text-muted">
-            {inquiry.profiles ? `${inquiry.profiles.matric_number}, ` : ""}
-            {inquiry.classes ? `${inquiry.classes.departments.name}, Part ${inquiry.classes.level}` : ""}
-          </p>
-          <p className="truncate text-sm text-muted">
-            To {RECIPIENT_LABEL[inquiry.recipient]}, {TOPIC_LABEL[inquiry.topic] ?? inquiry.topic}, started{" "}
-            {formatWhen(inquiry.created_at)}
-          </p>
-        </div>
-        <div className="ml-auto shrink-0">
-          <StatusBadge status={inquiry.status} />
-        </div>
-      </div>
-
+    <ChatScreen header={header} footer={footer} scrollKey={messages.length}>
       {actionError ? (
-        <p role="alert" className="mt-4 rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
+        <p role="alert" className="mb-4 rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
           {actionError}
         </p>
       ) : null}
       {flagged ? (
-        <p role="status" className="mt-4 rounded-md border border-hairline bg-surface px-3 py-2 text-sm">
+        <p role="status" className="mb-4 rounded-md border border-hairline bg-surface px-3 py-2 text-sm">
           Done. This student cannot send new questions for 7 days.
         </p>
       ) : null}
-
-      <div className="mt-4">
-        <ChatThread messages={messages} otherLabel={studentName} />
-      </div>
-
-      {inquiry.status === "resolved" ? (
-        <p className="mt-8 text-center text-sm text-muted">
-          This conversation is resolved.
-          {inquiry.published_faq_id ? " Its answer was published to the FAQ." : ""}
-        </p>
-      ) : (
-        <>
-          <div className="mt-8 flex justify-center">
-            <form action={resolveAsRepAction}>
-              <input type="hidden" name="id" value={inquiry.id} />
-              <Button type="submit" variant="secondary">
-                Mark resolved without replying
-              </Button>
-            </form>
-          </div>
-          <ChatDock>
-            <ReplyForm inquiryId={inquiry.id} subject={inquiry.subject} />
-          </ChatDock>
-        </>
-      )}
-
-      <details className="mt-10 rounded-lg border border-hairline p-4">
-        <summary className="cursor-pointer text-sm font-medium text-muted">Report this student</summary>
-        <form action={flagStudentAction} className="mt-3 space-y-3">
-          <input type="hidden" name="id" value={inquiry.id} />
-          <input type="hidden" name="student_id" value={inquiry.student_id} />
-          <p className="text-sm text-muted">
-            Use this for abusive or spam questions. The student cannot send new questions for 7 days. The Super Admin
-            can review or lift it.
-          </p>
-          <Input name="reason" placeholder="Reason (optional)" maxLength={500} aria-label="Reason" />
-          <Button type="submit" variant="secondary">
-            Pause this student for 7 days
-          </Button>
-        </form>
-      </details>
-    </div>
+      <ChatThread messages={messages} mineName={me?.full_name ?? "You"} otherName={studentName} />
+    </ChatScreen>
   );
 }

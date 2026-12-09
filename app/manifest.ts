@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "ClassDesk",
     short_name: "ClassDesk",
     description: "Official class updates and structured questions for your class and faculty reps.",
-    start_url: "/dashboard",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#faf8f3",

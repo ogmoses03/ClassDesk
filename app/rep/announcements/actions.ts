@@ -28,7 +28,7 @@ function validate(f: ReturnType<typeof readFields>): string | null {
 
 function refresh() {
   revalidatePath("/dashboard");
-  revalidatePath("/rep");
+  revalidatePath("/rep/overview");
   revalidatePath("/rep/announcements");
 }
 

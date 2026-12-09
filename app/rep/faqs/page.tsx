@@ -42,8 +42,12 @@ export default async function RepFaqsPage() {
 
   return (
     <div className="space-y-10">
+      <h1 className="flex flex-wrap items-baseline gap-x-2 text-2xl font-semibold">
+        FAQs <span className="font-sans text-sm font-normal text-muted">Frequently Asked Questions</span>
+      </h1>
+
       <section>
-        <h1 className="text-2xl font-semibold">Add a FAQ</h1>
+        <h2 className="text-xl font-semibold">Add a FAQ</h2>
         <p className="mt-1 text-sm text-muted">
           Good answers save everyone time. You can also publish straight from a question in your inbox.
         </p>

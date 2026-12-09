@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/avatar";
 import { dayLabel, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -8,46 +9,43 @@ export interface ChatMessage {
   created_at: string;
 }
 
-// A conversation as message bubbles: your messages on the right, theirs on the left,
-// with day dividers and a small sender name whenever the speaker changes.
+// A conversation as message bubbles with avatars. Your messages sit on the right in the accent
+// colour, theirs on the left in a soft tint, with day dividers and a time under each message.
 export function ChatThread({
   messages,
-  otherLabel,
-  mineLabel = "You",
+  mineName,
+  otherName,
 }: {
   messages: ChatMessage[];
-  otherLabel: string;
-  mineLabel?: string;
+  mineName: string;
+  otherName: string;
 }) {
   let lastDay = "";
-  let lastMine: boolean | null = null;
 
   return (
-    <ol aria-label="Conversation" className="space-y-2">
+    <ol aria-label="Conversation" className="space-y-4">
       {messages.map((m) => {
         const day = dayLabel(m.created_at);
         const showDay = day !== lastDay;
-        const showSender = showDay || lastMine !== m.mine;
         lastDay = day;
-        lastMine = m.mine;
 
         return (
-          <li key={m.id} className={cn("flex flex-col", m.mine ? "items-end" : "items-start")}>
-            {showDay ? <p className="my-3 w-full text-center text-xs text-muted">{day}</p> : null}
-            {showSender ? (
-              <span className="mb-1 mt-2 px-1 text-xs font-medium text-muted">{m.mine ? mineLabel : otherLabel}</span>
-            ) : null}
-            <div
-              className={cn(
-                "max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-base leading-relaxed [overflow-wrap:anywhere]",
-                m.mine
-                  ? "rounded-br-md bg-accent text-accent-contrast"
-                  : "rounded-bl-md border border-hairline bg-surface text-ink",
-              )}
-            >
-              {m.body}
+          <li key={m.id}>
+            {showDay ? <p className="mb-3 text-center text-xs text-muted">{day}</p> : null}
+            <div className={cn("flex items-end gap-2", m.mine && "flex-row-reverse")}>
+              <Avatar name={m.mine ? mineName : otherName} tone={m.mine ? "solid" : "tint"} className="size-8 text-xs" />
+              <div className={cn("flex min-w-0 max-w-[78%] flex-col", m.mine ? "items-end" : "items-start")}>
+                <div
+                  className={cn(
+                    "whitespace-pre-line rounded-3xl px-4 py-2.5 text-base leading-relaxed [overflow-wrap:anywhere]",
+                    m.mine ? "bg-accent text-accent-contrast" : "bg-accent-tint text-ink",
+                  )}
+                >
+                  {m.body}
+                </div>
+                <span className="mt-1 px-2 text-xs text-muted">{formatTime(m.created_at)}</span>
+              </div>
             </div>
-            <span className="mt-1 px-1 text-xs text-muted">{formatTime(m.created_at)}</span>
           </li>
         );
       })}

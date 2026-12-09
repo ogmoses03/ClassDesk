@@ -13,10 +13,10 @@
   --hairline: #e4e0d6;
   --urgent: #8c2f39;
   --resolved: #2f6b4f;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
     --paper: #0e1118;
     --surface: #151923;
     --ink: #ece9e1;
@@ -27,7 +27,7 @@
     --hairline: #262b38;
     --urgent: #e48c95;
     --resolved: #7fc4a0;
-  }
+  color-scheme: dark;
 }
 
 @theme inline {

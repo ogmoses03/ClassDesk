@@ -81,7 +81,7 @@ export default async function AskPage() {
       blockedMessage={blockedMessage}
       openCount={openCount}
       openLimit={OPEN_LIMIT}
-      hasHistory={conversations.length > 0}
+      historyCount={conversations.length}
     >
       {conversations.length === 0 ? (
         <div className="rounded-lg border border-dashed border-hairline p-8 text-center">
@@ -102,6 +102,7 @@ export default async function AskPage() {
           {conversations.map((c) => {
             const replies = messagesByInquiry.get(c.id) ?? [];
             const label = RECIPIENT_LABEL[c.recipient];
+            const otherName = (c.recipient === "faculty_rep" ? facultyRep?.name : classRep?.name) ?? label;
             const messages: ChatMessage[] = [
               { id: "question", mine: true, body: c.details, created_at: c.created_at },
               ...replies.map((m) => ({
@@ -124,7 +125,7 @@ export default async function AskPage() {
                   </Link>
                 </div>
 
-                <ChatThread messages={messages} otherLabel={label} />
+                <ChatThread messages={messages} mineName={profile.full_name} otherName={otherName} />
 
                 {c.status === "pending" ? (
                   <p className="text-center text-xs text-muted">Waiting for a reply.</p>

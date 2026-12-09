@@ -53,7 +53,9 @@ export default async function FaqsPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">FAQs</h1>
+      <h1 className="flex flex-wrap items-baseline gap-x-2 text-2xl font-semibold">
+        FAQs <span className="font-sans text-sm font-normal text-muted">Frequently Asked Questions</span>
+      </h1>
       <p className="mt-1 text-muted">Check here first. Most questions already have an answer.</p>
 
       <form action="/dashboard/faqs" method="get" role="search" className="mt-5 flex gap-2">

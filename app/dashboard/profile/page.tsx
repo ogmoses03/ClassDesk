@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/viewer";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -35,6 +36,14 @@ export default async function ProfilePage() {
         Your part updates automatically at the start of each session. To change department, ask your faculty rep
         to approve a transfer.
       </p>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold">Appearance</h2>
+        <p className="mt-1 text-sm text-muted">ClassDesk opens in light mode. Switch to dark if you prefer it.</p>
+        <div className="mt-3">
+          <ThemeToggle />
+        </div>
+      </section>
 
       <form action="/auth/signout" method="post" className="mt-8">
         <Button type="submit" variant="secondary">

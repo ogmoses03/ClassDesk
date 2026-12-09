@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Send } from "lucide-react";
+import { Send, Smile } from "lucide-react";
 import type { FormState } from "@/lib/types";
 import { FormError } from "@/components/form-error";
+
+const EMOJI = ["🙂", "😊", "👍", "🙏", "🙌", "✅", "❓", "📚", "📅", "📝", "😅", "🤝"];
 
 function SendButton() {
   const { pending } = useFormStatus();
@@ -20,11 +22,11 @@ function SendButton() {
   );
 }
 
-// The rounded message box: a text area that grows as you type, plus a send button.
-// Must be rendered inside a <form>.
+// The rounded message box: an emoji button, a text area that grows as you type, and a round send button.
+// Must be rendered inside a <form>. The optional "top" slot holds small controls above the text.
 export function ComposerBox({
   name = "body",
-  placeholder = "Write a message",
+  placeholder = "Type message here...",
   rows = 1,
   maxLength = 2000,
   top,
@@ -36,37 +38,62 @@ export function ComposerBox({
   top?: React.ReactNode;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
 
-  // When the form is reset after sending, shrink the box back to one line.
-  useEffect(() => {
-    const form = ref.current?.form;
-    const onReset = () => {
-      if (ref.current) ref.current.style.height = "auto";
-    };
-    form?.addEventListener("reset", onReset);
-    return () => form?.removeEventListener("reset", onReset);
-  }, []);
+  const insertEmoji = (emoji: string) => {
+    const el = ref.current;
+    if (!el) return;
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    el.setRangeText(emoji, start, end, "end");
+    el.focus();
+    // Let the auto-grow and any listeners know the text changed.
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  };
 
   return (
-    <div className="rounded-2xl border border-hairline bg-surface focus-within:border-accent">
+    <div className="rounded-3xl border border-hairline bg-surface focus-within:border-accent">
       {top}
-      <div className="flex items-end gap-2 p-2">
-      <textarea
-        ref={ref}
-        name={name}
-        rows={rows}
-        required
-        maxLength={maxLength}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        onInput={(e) => {
-          const el = e.currentTarget;
-          el.style.height = "auto";
-          el.style.height = `${el.scrollHeight}px`;
-        }}
-        className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] text-ink outline-none placeholder:text-muted/70"
-      />
-      <SendButton />
+      {emojiOpen ? (
+        <div role="group" aria-label="Emoji" className="flex flex-wrap gap-1 px-3 pt-3">
+          {EMOJI.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => insertEmoji(emoji)}
+              className="flex size-9 items-center justify-center rounded-full text-xl hover:bg-accent-tint"
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="flex items-end gap-1 p-2">
+        <button
+          type="button"
+          aria-label="Add an emoji"
+          aria-expanded={emojiOpen}
+          onClick={() => setEmojiOpen((o) => !o)}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-accent-tint"
+        >
+          <Smile size={22} aria-hidden="true" />
+        </button>
+        <textarea
+          ref={ref}
+          name={name}
+          rows={rows}
+          required
+          maxLength={maxLength}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          onInput={(e) => {
+            const el = e.currentTarget;
+            el.style.height = "auto";
+            el.style.height = `${el.scrollHeight}px`;
+          }}
+          className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-1 py-2.5 text-[16px] text-ink outline-none placeholder:text-muted/70"
+        />
+        <SendButton />
       </div>
     </div>
   );
@@ -86,7 +113,12 @@ export function ChatComposer({
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (state?.message) formRef.current?.reset();
+    if (!state?.message) return;
+    const box = formRef.current?.querySelector("textarea");
+    if (box) {
+      box.value = "";
+      box.style.height = "auto";
+    }
   }, [state]);
 
   return (
