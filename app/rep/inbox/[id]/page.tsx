@@ -6,17 +6,24 @@ import { createClient } from "@/lib/supabase/server";
 import type { InquiryDetail, InquiryMessage } from "@/lib/types";
 import { RECIPIENT_LABEL, TOPIC_LABEL } from "@/lib/labels";
 import { formatWhen } from "@/lib/format";
+import { ChatDock } from "@/components/chat-dock";
+import { ChatThread, type ChatMessage } from "@/components/chat-thread";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { flagStudentAction, resolveAsRepAction } from "./actions";
 import { ReplyForm } from "./reply-form";
 
-export const metadata: Metadata = { title: "Question" };
+export const metadata: Metadata = { title: "Conversation" };
 
 interface Detail extends InquiryDetail {
   profiles: { full_name: string; matric_number: string } | null;
   classes: { level: number; departments: { name: string } } | null;
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "S") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
 export default async function RepInquiryPage({
@@ -46,7 +53,20 @@ export default async function RepInquiryPage({
     .select("id, author_kind, body, created_at")
     .eq("inquiry_id", id)
     .order("created_at", { ascending: true });
-  const messages = (messageData ?? []) as InquiryMessage[];
+  const replies = (messageData ?? []) as InquiryMessage[];
+
+  const studentName = inquiry.profiles?.full_name ?? "Student";
+
+  // From the rep's side, the rep's own messages sit on the right.
+  const messages: ChatMessage[] = [
+    { id: "question", mine: false, body: inquiry.details, created_at: inquiry.created_at },
+    ...replies.map((m) => ({
+      id: m.id,
+      mine: m.author_kind === "rep",
+      body: m.body,
+      created_at: m.created_at,
+    })),
+  ];
 
   return (
     <div>
@@ -54,23 +74,28 @@ export default async function RepInquiryPage({
         <ChevronLeft size={16} aria-hidden="true" /> Inbox
       </Link>
 
-      <h1 className="mt-3 text-2xl font-semibold">{inquiry.subject}</h1>
-      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-        <StatusBadge status={inquiry.status} />
-        <span>
-          {inquiry.profiles?.full_name ?? "Student"}
-          {inquiry.profiles ? ` (${inquiry.profiles.matric_number})` : ""}
-        </span>
-        {inquiry.classes ? (
-          <span>
-            {inquiry.classes.departments.name}, Part {inquiry.classes.level}
-          </span>
-        ) : null}
-        <span>
-          To {RECIPIENT_LABEL[inquiry.recipient]}, {TOPIC_LABEL[inquiry.topic] ?? inquiry.topic}
-        </span>
-        <span>{formatWhen(inquiry.created_at)}</span>
-      </p>
+      <div className="mt-3 flex items-center gap-3 border-b border-hairline pb-4">
+        <div
+          aria-hidden="true"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-tint font-serif text-lg font-semibold text-accent"
+        >
+          {initials(studentName)}
+        </div>
+        <div className="min-w-0">
+          <h1 className="truncate font-serif text-xl font-semibold">{studentName}</h1>
+          <p className="truncate text-sm text-muted">
+            {inquiry.profiles ? `${inquiry.profiles.matric_number}, ` : ""}
+            {inquiry.classes ? `${inquiry.classes.departments.name}, Part ${inquiry.classes.level}` : ""}
+          </p>
+          <p className="truncate text-sm text-muted">
+            To {RECIPIENT_LABEL[inquiry.recipient]}, {TOPIC_LABEL[inquiry.topic] ?? inquiry.topic}, started{" "}
+            {formatWhen(inquiry.created_at)}
+          </p>
+        </div>
+        <div className="ml-auto shrink-0">
+          <StatusBadge status={inquiry.status} />
+        </div>
+      </div>
 
       {actionError ? (
         <p role="alert" className="mt-4 rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
@@ -83,44 +108,29 @@ export default async function RepInquiryPage({
         </p>
       ) : null}
 
-      <div className="mt-6 space-y-4">
-        <section className="rounded-lg border border-hairline bg-surface p-4">
-          <p className="text-sm font-medium text-muted">Question</p>
-          <p className="mt-1 whitespace-pre-line leading-relaxed">{inquiry.details}</p>
-        </section>
-
-        {messages.map((m) => (
-          <section
-            key={m.id}
-            className={
-              m.author_kind === "rep"
-                ? "rounded-lg border border-accent/30 bg-accent-tint p-4"
-                : "rounded-lg border border-hairline bg-surface p-4"
-            }
-          >
-            <p className="text-sm font-medium text-muted">
-              {m.author_kind === "rep" ? "Reply sent" : "Student follow-up"}, {formatWhen(m.created_at)}
-            </p>
-            <p className="mt-1 whitespace-pre-line leading-relaxed">{m.body}</p>
-          </section>
-        ))}
+      <div className="mt-4">
+        <ChatThread messages={messages} otherLabel={studentName} />
       </div>
 
-      {inquiry.status !== "resolved" ? (
-        <div className="mt-8 space-y-6">
-          <ReplyForm inquiryId={inquiry.id} subject={inquiry.subject} />
-          <form action={resolveAsRepAction}>
-            <input type="hidden" name="id" value={inquiry.id} />
-            <Button type="submit" variant="secondary">
-              Mark resolved without replying
-            </Button>
-          </form>
-        </div>
-      ) : (
-        <p className="mt-6 text-muted">
-          This question is resolved.
+      {inquiry.status === "resolved" ? (
+        <p className="mt-8 text-center text-sm text-muted">
+          This conversation is resolved.
           {inquiry.published_faq_id ? " Its answer was published to the FAQ." : ""}
         </p>
+      ) : (
+        <>
+          <div className="mt-8 flex justify-center">
+            <form action={resolveAsRepAction}>
+              <input type="hidden" name="id" value={inquiry.id} />
+              <Button type="submit" variant="secondary">
+                Mark resolved without replying
+              </Button>
+            </form>
+          </div>
+          <ChatDock>
+            <ReplyForm inquiryId={inquiry.id} subject={inquiry.subject} />
+          </ChatDock>
+        </>
       )}
 
       <details className="mt-10 rounded-lg border border-hairline p-4">

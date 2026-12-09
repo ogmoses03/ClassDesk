@@ -23,3 +23,45 @@ export function startOfTodayLagos() {
   }).format(new Date());
   return `${ymd}T00:00:00+01:00`;
 }
+
+const timeFormatter = new Intl.DateTimeFormat("en-GB", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Africa/Lagos",
+});
+
+const dayKeyFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Lagos",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const dayLongFormatter = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "Africa/Lagos",
+});
+
+export function formatTime(iso: string) {
+  return timeFormatter.format(new Date(iso));
+}
+
+// "Today", "Yesterday" or "Tue, 8 Dec" in Nigerian time, for the day dividers in a conversation.
+export function dayLabel(iso: string) {
+  const date = new Date(iso);
+  const key = dayKeyFormatter.format(date);
+  const now = new Date();
+  if (key === dayKeyFormatter.format(now)) return "Today";
+  if (key === dayKeyFormatter.format(new Date(now.getTime() - 24 * 60 * 60 * 1000))) return "Yesterday";
+  return dayLongFormatter.format(date);
+}
+
+// Questions no longer have a separate subject. The inbox still needs a short title,
+// so we take the first line of the question.
+export function deriveSubject(details: string) {
+  const firstLine = details.trim().split("\n")[0].replace(/\s+/g, " ");
+  return firstLine.length > 80 ? `${firstLine.slice(0, 77).trimEnd()}...` : firstLine;
+}

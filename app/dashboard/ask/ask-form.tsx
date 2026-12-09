@@ -5,40 +5,44 @@ import { submitInquiryAction } from "./actions";
 import { createClient } from "@/lib/supabase/client";
 import type { Faq } from "@/lib/types";
 import { TOPICS, TOPIC_LABEL } from "@/lib/labels";
-import { Field } from "@/components/field";
+import { ComposerBox } from "@/components/chat-composer";
 import { FaqItem } from "@/components/faq-item";
 import { FormError } from "@/components/form-error";
-import { SubmitButton } from "@/components/submit-button";
 import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 
 const RECIPIENTS = [
   { value: "class_rep", label: "Class Rep", hint: "Your department and part" },
   { value: "faculty_rep", label: "Faculty Rep", hint: "Faculty-wide matters" },
 ];
 
+// Turns what the student typed into a loose search: the first few meaningful words, joined with "or".
+function toSearchQuery(text: string) {
+  const words = Array.from(new Set(text.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [])).slice(0, 8);
+  return words.join(" or ");
+}
+
 export function AskForm() {
   const [state, action] = useActionState(submitInquiryAction, undefined);
-  const [subject, setSubject] = useState("");
+  const [text, setText] = useState("");
   const [suggestions, setSuggestions] = useState<Faq[]>([]);
 
-  // As the student types a subject, look for FAQs that might already answer it.
+  // While the student types, look for FAQs that might already answer it.
   useEffect(() => {
-    const text = subject.trim();
-    if (text.length < 3) {
+    const query = toSearchQuery(text);
+    if (!query) {
       setSuggestions([]);
       return;
     }
     const timer = setTimeout(async () => {
       const supabase = createClient();
-      const { data } = await supabase.rpc("search_faqs", { p_query: text });
+      const { data } = await supabase.rpc("search_faqs", { p_query: query });
       setSuggestions((data ?? []) as Faq[]);
-    }, 400);
+    }, 500);
     return () => clearTimeout(timer);
-  }, [subject]);
+  }, [text]);
 
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} className="space-y-5">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Who should answer?</legend>
         <div className="grid grid-cols-2 gap-3">
@@ -76,17 +80,6 @@ export function AskForm() {
         </Select>
       </div>
 
-      <Field
-        id="subject"
-        label="Subject"
-        value={subject}
-        onChange={(e) => setSubject(e.target.value)}
-        maxLength={120}
-        autoComplete="off"
-        required
-        hint="A short title, for example: Where do I collect my clearance form?"
-      />
-
       {suggestions.length > 0 ? (
         <section aria-live="polite" className="space-y-3 rounded-lg border border-accent/30 bg-accent-tint p-4">
           <div>
@@ -99,16 +92,17 @@ export function AskForm() {
         </section>
       ) : null}
 
-      <div className="space-y-1.5">
-        <label htmlFor="details" className="block text-sm font-medium">
-          Details
-        </label>
-        <Textarea id="details" name="details" maxLength={2000} required />
-        <p className="text-sm text-muted">Include anything your rep needs to answer in one reply.</p>
+      <div className="space-y-1.5" onInput={(e) => setText((e.target as HTMLTextAreaElement).value ?? "")}>
+        <p className="text-sm font-medium">Your question</p>
+        <ComposerBox
+          name="details"
+          rows={3}
+          placeholder="Write your question in one message"
+        />
+        <p className="text-sm text-muted">Include what your rep needs to answer in one reply.</p>
       </div>
 
       <FormError message={state?.error} />
-      <SubmitButton pendingText="Sending">Send question</SubmitButton>
     </form>
   );
 }

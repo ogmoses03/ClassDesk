@@ -28,7 +28,8 @@ export async function replyAction(_prev: FormState, formData: FormData): Promise
 
   revalidatePath("/rep");
   revalidatePath("/rep/inbox");
-  redirect("/rep/inbox");
+  revalidatePath(`/rep/inbox/${id}`);
+  return { message: "Sent." };
 }
 
 export async function resolveAsRepAction(formData: FormData): Promise<void> {

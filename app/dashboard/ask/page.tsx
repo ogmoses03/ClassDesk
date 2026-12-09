@@ -81,7 +81,7 @@ export default async function AskPage() {
       </div>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">Your questions</h2>
+        <h2 className="text-xl font-semibold">Your conversations</h2>
         <p className="mt-1 text-sm text-muted">
           {openCount} of {OPEN_LIMIT} open
         </p>

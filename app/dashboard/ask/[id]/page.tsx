@@ -7,12 +7,14 @@ import { getViewer } from "@/lib/viewer";
 import type { InquiryDetail, InquiryMessage } from "@/lib/types";
 import { RECIPIENT_LABEL, TOPIC_LABEL } from "@/lib/labels";
 import { formatWhen } from "@/lib/format";
+import { ChatComposer } from "@/components/chat-composer";
+import { ChatDock } from "@/components/chat-dock";
+import { ChatThread, type ChatMessage } from "@/components/chat-thread";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { FollowUpForm } from "./followup-form";
-import { resolveInquiryAction } from "./actions";
+import { followUpAction, resolveInquiryAction } from "./actions";
 
-export const metadata: Metadata = { title: "Your question" };
+export const metadata: Metadata = { title: "Conversation" };
 
 export default async function InquiryPage({
   params,
@@ -40,25 +42,44 @@ export default async function InquiryPage({
     .select("id, author_kind, body, created_at")
     .eq("inquiry_id", id)
     .order("created_at", { ascending: true });
-  const messages = (messageData ?? []) as InquiryMessage[];
+  const replies = (messageData ?? []) as InquiryMessage[];
 
   const repLabel = RECIPIENT_LABEL[inquiry.recipient];
   const canFollowUp = inquiry.status === "answered" && inquiry.followup_count < 1;
 
+  const messages: ChatMessage[] = [
+    { id: "question", mine: true, body: inquiry.details, created_at: inquiry.created_at },
+    ...replies.map((m) => ({
+      id: m.id,
+      mine: m.author_kind === "student",
+      body: m.body,
+      created_at: m.created_at,
+    })),
+  ];
+
   return (
     <div>
       <Link href="/dashboard/ask" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-        <ChevronLeft size={16} aria-hidden="true" /> Your questions
+        <ChevronLeft size={16} aria-hidden="true" /> Your conversations
       </Link>
 
-      <h1 className="mt-3 text-2xl font-semibold">{inquiry.subject}</h1>
-      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-        <StatusBadge status={inquiry.status} />
-        <span>
-          To {repLabel}, {TOPIC_LABEL[inquiry.topic] ?? inquiry.topic}
-        </span>
-        <span>{formatWhen(inquiry.created_at)}</span>
-      </p>
+      <div className="mt-3 flex items-center gap-3 border-b border-hairline pb-4">
+        <div
+          aria-hidden="true"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent font-serif text-lg font-semibold text-accent-contrast"
+        >
+          {inquiry.recipient === "faculty_rep" ? "FR" : "CR"}
+        </div>
+        <div className="min-w-0">
+          <h1 className="font-serif text-xl font-semibold">{repLabel}</h1>
+          <p className="truncate text-sm text-muted">
+            {TOPIC_LABEL[inquiry.topic] ?? inquiry.topic}, started {formatWhen(inquiry.created_at)}
+          </p>
+        </div>
+        <div className="ml-auto shrink-0">
+          <StatusBadge status={inquiry.status} />
+        </div>
+      </div>
 
       {actionError ? (
         <p role="alert" className="mt-4 rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
@@ -66,54 +87,19 @@ export default async function InquiryPage({
         </p>
       ) : null}
 
-      <div className="mt-6 space-y-4">
-        <section className="rounded-lg border border-hairline bg-surface p-4">
-          <p className="text-sm font-medium text-muted">Your question</p>
-          <p className="mt-1 whitespace-pre-line leading-relaxed">{inquiry.details}</p>
-        </section>
-
-        {messages.map((m) => (
-          <section
-            key={m.id}
-            className={
-              m.author_kind === "rep"
-                ? "rounded-lg border border-accent/30 bg-accent-tint p-4"
-                : "rounded-lg border border-hairline bg-surface p-4"
-            }
-          >
-            <p className="text-sm font-medium text-muted">
-              {m.author_kind === "rep" ? `Reply from your ${repLabel}` : "Your follow-up"}, {formatWhen(m.created_at)}
-            </p>
-            <p className="mt-1 whitespace-pre-line leading-relaxed">{m.body}</p>
-          </section>
-        ))}
+      <div className="mt-4">
+        <ChatThread messages={messages} otherLabel={repLabel} />
       </div>
 
       {inquiry.status === "pending" ? (
-        <p className="mt-6 text-muted">Waiting for a reply. You will get a notification when it arrives.</p>
-      ) : null}
-
-      {inquiry.status === "answered" ? (
-        <div className="mt-8 space-y-6">
-          {canFollowUp ? (
-            <FollowUpForm inquiryId={inquiry.id} />
-          ) : (
-            <p className="text-muted">
-              You have used your follow-up. If this solved it, mark it resolved. If not, ask a new question.
-            </p>
-          )}
-          <form action={resolveInquiryAction}>
-            <input type="hidden" name="id" value={inquiry.id} />
-            <Button type="submit" variant="secondary">
-              This solved it, mark as resolved
-            </Button>
-          </form>
-        </div>
+        <p className="mt-8 text-center text-sm text-muted">
+          Waiting for a reply. You will get a notification when it arrives.
+        </p>
       ) : null}
 
       {inquiry.status === "resolved" ? (
-        <div className="mt-6 space-y-2 text-muted">
-          <p>This question is resolved.</p>
+        <div className="mt-8 space-y-1 text-center text-sm text-muted">
+          <p>This conversation is resolved.</p>
           {inquiry.published_faq_id ? (
             <p>
               Your rep published the answer as an FAQ, so it now helps the whole class.{" "}
@@ -123,6 +109,32 @@ export default async function InquiryPage({
             </p>
           ) : null}
         </div>
+      ) : null}
+
+      {inquiry.status === "answered" ? (
+        <>
+          <div className="mt-8 flex justify-center">
+            <form action={resolveInquiryAction}>
+              <input type="hidden" name="id" value={inquiry.id} />
+              <Button type="submit" variant="secondary">
+                This solved it, mark as resolved
+              </Button>
+            </form>
+          </div>
+
+          <ChatDock>
+            {canFollowUp ? (
+              <div className="space-y-2">
+                <p className="text-sm text-muted">You can send one follow-up, so make it count.</p>
+                <ChatComposer action={followUpAction} inquiryId={inquiry.id} placeholder="Write your follow-up" />
+              </div>
+            ) : (
+              <p className="text-center text-sm text-muted">
+                You have used your follow-up. If this did not solve it, ask a new question.
+              </p>
+            )}
+          </ChatDock>
+        </>
       ) : null}
     </div>
   );
