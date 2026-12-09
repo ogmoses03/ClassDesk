@@ -12,3 +12,14 @@ const formatter = new Intl.DateTimeFormat("en-GB", {
 export function formatWhen(iso: string) {
   return formatter.format(new Date(iso));
 }
+
+// Midnight today in Nigerian time, as an ISO string, for "today" counts.
+export function startOfTodayLagos() {
+  const ymd = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  return `${ymd}T00:00:00+01:00`;
+}

@@ -21,14 +21,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!profile || profile.status === "removed") redirect("/onboarding");
 
   const supabase = await createClient();
-  const [repsResult, unreadResult] = await Promise.all([
+  const [repsResult, unreadResult, repRoleResult] = await Promise.all([
     supabase.rpc("get_my_reps"),
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false),
+    supabase.from("rep_assignments").select("id", { count: "exact", head: true }).eq("status", "approved"),
   ]);
 
   const reps = (repsResult.data ?? []) as RepRow[];
   const classRep = reps.find((r) => r.rep_role === "class_rep");
   const unread = unreadResult.count ?? 0;
+  const isRep = (repRoleResult.count ?? 0) > 0;
 
   const contextLabel = `${profile.classes.departments.name}, Part ${profile.classes.level}`;
 
@@ -55,6 +57,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 {classRep ? `Class Rep: ${MODE_LABEL[classRep.mode]}` : "No verified class rep yet"}
               </p>
             </div>
+
+            {isRep ? (
+              <Link
+                href="/rep"
+                className="ml-auto shrink-0 rounded-md px-3 py-2 text-sm font-medium text-accent hover:bg-accent-tint"
+              >
+                Rep workspace
+              </Link>
+            ) : null}
 
             <Link
               href="/dashboard/notifications"

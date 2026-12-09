@@ -25,3 +25,13 @@ export const SCOPE_LABEL: Record<string, string | undefined> = {
   faculty: "Whole faculty",
   university: "University-wide",
 };
+
+export const ANNOUNCEMENT_CATEGORIES = ["general", "registration", "timetable", "exams", "courses"] as const;
+
+export const CATEGORY_LABEL: Record<string, string> = {
+  general: "General",
+  registration: "Registration",
+  timetable: "Timetable",
+  exams: "Exams",
+  courses: "Courses",
+};
