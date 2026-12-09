@@ -4,8 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getRepContext, ROLE_LABEL } from "@/lib/rep";
 import { startOfTodayLagos } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { regenerateCodeAction } from "./actions";
-import { StatusForm } from "./status-form";
+import { regenerateCodeAction } from "../actions";
+import { StatusForm } from "../status-form";
 
 export const metadata: Metadata = { title: "Rep overview" };
 
