@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { deriveSubject } from "@/lib/format";
 import type { FormState } from "@/lib/types";
@@ -16,7 +16,7 @@ export async function submitInquiryAction(_prev: FormState, formData: FormData):
   if (details.length > 2000) return { error: "Keep your question under 2000 characters." };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("submit_inquiry", {
+  const { error } = await supabase.rpc("submit_inquiry", {
     p_recipient: recipient,
     p_topic: topic,
     p_subject: deriveSubject(details),
@@ -24,5 +24,7 @@ export async function submitInquiryAction(_prev: FormState, formData: FormData):
   });
 
   if (error) return { error: error.message };
-  redirect(`/dashboard/ask/${data}`);
+
+  revalidatePath("/dashboard/ask");
+  return { message: "Sent." };
 }

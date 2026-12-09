@@ -4,15 +4,24 @@ import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
-import type { InquirySummary, RepRow } from "@/lib/types";
+import type { InquiryDetail, InquiryMessage, RepRow } from "@/lib/types";
 import { RECIPIENT_LABEL, TOPIC_LABEL } from "@/lib/labels";
 import { formatWhen } from "@/lib/format";
-import { StatusBadge } from "@/components/status-badge";
-import { AskForm } from "./ask-form";
+import { ChatThread, type ChatMessage } from "@/components/chat-thread";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { AskRoom, type RepInfo } from "./ask-room";
 
 export const metadata: Metadata = { title: "Ask a rep" };
 
 const OPEN_LIMIT = 3;
+const HISTORY_LIMIT = 15;
+
+type MessageRow = InquiryMessage & { inquiry_id: string };
+
+function toRepInfo(rep: RepRow | undefined): RepInfo | null {
+  return rep ? { name: rep.rep_name, mode: rep.mode, autoReply: rep.auto_reply } : null;
+}
 
 export default async function AskPage() {
   const { profile } = await getViewer();
@@ -22,10 +31,10 @@ export default async function AskPage() {
   const [listResult, openResult, repsResult] = await Promise.all([
     supabase
       .from("inquiries")
-      .select("id, subject, topic, status, recipient, created_at")
+      .select("id, student_id, subject, topic, status, recipient, details, followup_count, published_faq_id, created_at, resolved_at")
       .eq("student_id", profile.id)
       .order("created_at", { ascending: false })
-      .limit(20),
+      .limit(HISTORY_LIMIT),
     supabase
       .from("inquiries")
       .select("id", { count: "exact", head: true })
@@ -34,10 +43,27 @@ export default async function AskPage() {
     supabase.rpc("get_my_reps"),
   ]);
 
-  const inquiries = (listResult.data ?? []) as InquirySummary[];
+  // Oldest first, like any chat: the newest conversation sits just above the message box.
+  const conversations = ((listResult.data ?? []) as InquiryDetail[]).slice().reverse();
   const openCount = openResult.count ?? 0;
   const reps = (repsResult.data ?? []) as RepRow[];
-  const classRep = reps.find((r) => r.rep_role === "class_rep");
+  const classRep = toRepInfo(reps.find((r) => r.rep_role === "class_rep") ?? reps.find((r) => r.rep_role === "assistant_rep"));
+  const facultyRep = toRepInfo(reps.find((r) => r.rep_role === "faculty_rep"));
+
+  const ids = conversations.map((c) => c.id);
+  const messagesByInquiry = new Map<string, InquiryMessage[]>();
+  if (ids.length > 0) {
+    const { data } = await supabase
+      .from("inquiry_messages")
+      .select("id, inquiry_id, author_kind, body, created_at")
+      .in("inquiry_id", ids)
+      .order("created_at", { ascending: true });
+    for (const m of (data ?? []) as MessageRow[]) {
+      const list = messagesByInquiry.get(m.inquiry_id) ?? [];
+      list.push(m);
+      messagesByInquiry.set(m.inquiry_id, list);
+    }
+  }
 
   const blockedUntil =
     profile.blocked_until && new Date(profile.blocked_until) > new Date() ? profile.blocked_until : null;
@@ -46,72 +72,95 @@ export default async function AskPage() {
   if (profile.status === "alumni") blockedMessage = "Alumni accounts can read updates and FAQs but cannot send new questions.";
   else if (blockedUntil) blockedMessage = `New questions are paused until ${formatWhen(blockedUntil)}.`;
   else if (openCount >= OPEN_LIMIT)
-    blockedMessage = `You have ${OPEN_LIMIT} open questions. Wait for a reply, or mark one resolved, before asking another.`;
+    blockedMessage = `You have ${OPEN_LIMIT} open conversations. Wait for a reply, or mark one resolved, before starting another.`;
 
   return (
-    <div>
-      <h1 className="text-2xl font-semibold">Ask a rep</h1>
-      <p className="mt-1 text-muted">
-        One clear question gets one clear answer. Search the FAQs first, since your answer may already be there.
-      </p>
-
-      {classRep && classRep.mode === "quiet" ? (
-        <div className="mt-5 rounded-lg border border-hairline bg-surface p-4">
-          <p className="font-medium">Your class rep is on quiet hours</p>
+    <AskRoom
+      classRep={classRep}
+      facultyRep={facultyRep}
+      blockedMessage={blockedMessage}
+      openCount={openCount}
+      openLimit={OPEN_LIMIT}
+      hasHistory={conversations.length > 0}
+    >
+      {conversations.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-hairline p-8 text-center">
+          <p className="font-serif text-lg font-semibold">Start a conversation</p>
           <p className="mt-1 text-muted">
-            {classRep.auto_reply ?? "You can still send your question. It will be answered when they are back."}
+            Search the FAQs first, since your answer may already be there. If not, write your question below.
           </p>
+          <Link href="/dashboard/faqs" className={cn(buttonVariants({ variant: "secondary" }), "mt-4")}>
+            Open FAQs
+          </Link>
         </div>
-      ) : null}
-      {classRep && classRep.mode === "busy" ? (
-        <div className="mt-5 rounded-lg border border-hairline bg-surface p-4">
-          <p className="font-medium">Your class rep is in class</p>
-          <p className="mt-1 text-muted">You can still send your question. Replies may take a little longer.</p>
+      ) : (
+        <div className="space-y-8">
+          {conversations.length >= HISTORY_LIMIT ? (
+            <p className="text-center text-xs text-muted">Showing your latest {HISTORY_LIMIT} conversations.</p>
+          ) : null}
+
+          {conversations.map((c) => {
+            const replies = messagesByInquiry.get(c.id) ?? [];
+            const label = RECIPIENT_LABEL[c.recipient];
+            const messages: ChatMessage[] = [
+              { id: "question", mine: true, body: c.details, created_at: c.created_at },
+              ...replies.map((m) => ({
+                id: m.id,
+                mine: m.author_kind === "student",
+                body: m.body,
+                created_at: m.created_at,
+              })),
+            ];
+
+            return (
+              <section key={c.id} aria-label={`Conversation about ${TOPIC_LABEL[c.topic] ?? c.topic}`} className="space-y-3">
+                <div className="flex justify-center">
+                  <Link
+                    href={`/dashboard/ask/${c.id}`}
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-hairline px-3 text-xs text-muted hover:bg-accent-tint"
+                  >
+                    {TOPIC_LABEL[c.topic] ?? c.topic}, to {label}
+                    <ChevronRight size={12} aria-hidden="true" />
+                  </Link>
+                </div>
+
+                <ChatThread messages={messages} otherLabel={label} />
+
+                {c.status === "pending" ? (
+                  <p className="text-center text-xs text-muted">Waiting for a reply.</p>
+                ) : null}
+
+                {c.status === "answered" ? (
+                  <div className="flex justify-center">
+                    <Link
+                      href={`/dashboard/ask/${c.id}`}
+                      className={cn(buttonVariants({ variant: "secondary" }), "h-9 px-4 text-sm")}
+                    >
+                      Reply or mark resolved
+                    </Link>
+                  </div>
+                ) : null}
+
+                {c.status === "resolved" ? (
+                  <p className="text-center text-xs text-muted">
+                    This conversation is resolved.
+                    {c.published_faq_id ? (
+                      <>
+                        {" "}
+                        The answer was published to the{" "}
+                        <Link href="/dashboard/faqs" className="font-medium text-accent underline underline-offset-4">
+                          FAQs
+                        </Link>
+                        .
+                      </>
+                    ) : null}
+                  </p>
+                ) : null}
+              </section>
+            );
+          })}
         </div>
-      ) : null}
-
-      <div className="mt-6">
-        {blockedMessage ? (
-          <p role="status" className="rounded-lg border border-hairline bg-surface p-4">
-            {blockedMessage}
-          </p>
-        ) : (
-          <AskForm />
-        )}
-      </div>
-
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">Your conversations</h2>
-        <p className="mt-1 text-sm text-muted">
-          {openCount} of {OPEN_LIMIT} open
-        </p>
-
-        {inquiries.length === 0 ? (
-          <p className="mt-3 text-muted">You have not asked anything yet.</p>
-        ) : (
-          <ul className="mt-3 divide-y divide-hairline rounded-lg border border-hairline bg-surface">
-            {inquiries.map((i) => (
-              <li key={i.id}>
-                <Link
-                  href={`/dashboard/ask/${i.id}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-accent-tint"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{i.subject}</p>
-                    <p className="mt-0.5 text-sm text-muted">
-                      {RECIPIENT_LABEL[i.recipient]}, {TOPIC_LABEL[i.topic] ?? i.topic}, {formatWhen(i.created_at)}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <StatusBadge status={i.status} />
-                    <ChevronRight size={18} className="text-muted" aria-hidden="true" />
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+      )}
+    </AskRoom>
   );
 }

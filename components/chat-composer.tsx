@@ -27,11 +27,13 @@ export function ComposerBox({
   placeholder = "Write a message",
   rows = 1,
   maxLength = 2000,
+  top,
 }: {
   name?: string;
   placeholder?: string;
   rows?: number;
   maxLength?: number;
+  top?: React.ReactNode;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -46,7 +48,9 @@ export function ComposerBox({
   }, []);
 
   return (
-    <div className="flex items-end gap-2 rounded-2xl border border-hairline bg-surface p-2 focus-within:border-accent">
+    <div className="rounded-2xl border border-hairline bg-surface focus-within:border-accent">
+      {top}
+      <div className="flex items-end gap-2 p-2">
       <textarea
         ref={ref}
         name={name}
@@ -60,9 +64,10 @@ export function ComposerBox({
           el.style.height = "auto";
           el.style.height = `${el.scrollHeight}px`;
         }}
-        className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-base text-ink outline-none placeholder:text-muted/70"
+        className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] text-ink outline-none placeholder:text-muted/70"
       />
       <SendButton />
+      </div>
     </div>
   );
 }
