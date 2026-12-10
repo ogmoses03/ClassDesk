@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { submitInquiryAction } from "./actions";
 import { createClient } from "@/lib/supabase/client";
 import type { Faq } from "@/lib/types";
-import { TOPICS, TOPIC_LABEL } from "@/lib/labels";
+import { RECIPIENT_LABEL, TOPICS, TOPIC_LABEL, type Recipient } from "@/lib/labels";
 import { ChatHeader } from "@/components/chat-header";
 import { ChatMenu, menuItemClass } from "@/components/chat-menu";
 import { ChatScreen } from "@/components/chat-screen";
@@ -22,6 +22,11 @@ export interface RepInfo {
 }
 
 const MODE_LABEL = { active: "Active", busy: "In class", quiet: "Quiet hours" } as const;
+const PILL_LABEL: Record<Recipient, string> = {
+  class_rep: "Class Rep",
+  assistant_rep: "Assistant",
+  faculty_rep: "Faculty Rep",
+};
 
 // Turns what the student typed into a loose search: the first few meaningful words, joined with "or".
 function toSearchQuery(text: string) {
@@ -29,38 +34,35 @@ function toSearchQuery(text: string) {
   return words.join(" or ");
 }
 
-// The whole "Ask a rep" screen: a header with the rep's name and status that never scrolls away,
-// the history of past conversations (passed in as children), and a message box above the nav bar.
+// The whole "Ask a rep" screen. Switching between the Class Rep, the Assistant and the Faculty Rep
+// swaps the header and the history, so each person's conversations stay separate.
 export function AskRoom({
-  classRep,
-  facultyRep,
+  reps,
+  history,
+  historyCounts,
   blockedMessage,
   openCount,
   openLimit,
-  historyCount,
-  children,
 }: {
-  classRep: RepInfo | null;
-  facultyRep: RepInfo | null;
+  reps: Record<Recipient, RepInfo | null>;
+  history: Record<Recipient, React.ReactNode>;
+  historyCounts: Record<Recipient, number>;
   blockedMessage: string | null;
   openCount: number;
   openLimit: number;
-  historyCount: number;
-  children: React.ReactNode;
 }) {
   const [state, action] = useActionState(submitInquiryAction, undefined);
-  const [recipient, setRecipient] = useState<"class_rep" | "faculty_rep">(
-    !classRep && facultyRep ? "faculty_rep" : "class_rep",
-  );
+  const firstAvailable = (["class_rep", "assistant_rep", "faculty_rep"] as const).find((r) => reps[r]) ?? "class_rep";
+  const [recipient, setRecipient] = useState<Recipient>(firstAvailable);
   const [topic, setTopic] = useState("general");
   const [text, setText] = useState("");
   const [suggestions, setSuggestions] = useState<Faq[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const rep = recipient === "class_rep" ? classRep : facultyRep;
-  const tag = recipient === "class_rep" ? "Class Rep" : "Faculty Rep";
+  const rep = reps[recipient];
+  const tag = RECIPIENT_LABEL[recipient];
 
-  // After sending, clear the box. The new conversation appears in the history when the page refreshes.
+  // After sending, clear the box. The new message appears in the history when the page refreshes.
   useEffect(() => {
     if (!state?.message) return;
     const box = formRef.current?.querySelector("textarea");
@@ -87,15 +89,10 @@ export function AskRoom({
     return () => clearTimeout(timer);
   }, [text]);
 
-  const pills = [
-    { value: "class_rep" as const, label: "Class Rep", available: Boolean(classRep) },
-    { value: "faculty_rep" as const, label: "Faculty Rep", available: Boolean(facultyRep) },
-  ];
-
   const header = (
     <ChatHeader
       backHref="/dashboard"
-      backLabel="Back to updates"
+      backLabel="Go back"
       name={rep?.name ?? tag}
       tag={rep ? tag : undefined}
       subtitle={
@@ -120,6 +117,19 @@ export function AskRoom({
     />
   );
 
+  // The quiet hours note (or the in-class notice) stays on screen while you scroll the chat.
+  const floating =
+    rep && rep.mode === "quiet" ? (
+      <span className="line-clamp-2">
+        <span className="font-medium text-ink">Quiet hours:</span>{" "}
+        {rep.autoReply ?? "You can still send your question and it will be answered when they are back."}
+      </span>
+    ) : rep && rep.mode === "busy" ? (
+      <span>
+        <span className="font-medium text-ink">In class:</span> replies may take a little longer.
+      </span>
+    ) : null;
+
   const footer = blockedMessage ? (
     <p role="status" className="text-center text-sm text-muted">
       {blockedMessage}
@@ -135,7 +145,7 @@ export function AskRoom({
     >
       <ComposerBox
         name="details"
-        placeholder="Type your question here..."
+        placeholder={`Message your ${tag}...`}
         top={
           <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
             <div
@@ -143,27 +153,30 @@ export function AskRoom({
               aria-label="Who should answer?"
               className="inline-flex rounded-full border border-hairline p-0.5"
             >
-              {pills.map((p) => (
-                <label
-                  key={p.value}
-                  title={p.available ? undefined : "No verified rep yet"}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3 py-1 text-sm text-muted has-[:checked]:bg-accent has-[:checked]:text-accent-contrast has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
-                    !p.available && "cursor-not-allowed opacity-50",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="recipient"
-                    value={p.value}
-                    checked={recipient === p.value}
-                    disabled={!p.available}
-                    onChange={() => setRecipient(p.value)}
-                    className="sr-only"
-                  />
-                  {p.label}
-                </label>
-              ))}
+              {(["class_rep", "assistant_rep", "faculty_rep"] as const).map((value) => {
+                const available = Boolean(reps[value]);
+                return (
+                  <label
+                    key={value}
+                    title={available ? undefined : "No verified rep yet"}
+                    className={cn(
+                      "cursor-pointer rounded-full px-3 py-1 text-sm text-muted has-[:checked]:bg-accent has-[:checked]:text-accent-contrast has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+                      !available && "cursor-not-allowed opacity-50",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="recipient"
+                      value={value}
+                      checked={recipient === value}
+                      disabled={!available}
+                      onChange={() => setRecipient(value)}
+                      className="sr-only"
+                    />
+                    {PILL_LABEL[value]}
+                  </label>
+                );
+              })}
             </div>
 
             <label className="relative inline-flex h-8 items-center gap-1 rounded-full border border-hairline px-3 text-sm text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
@@ -196,19 +209,13 @@ export function AskRoom({
   );
 
   return (
-    <ChatScreen header={header} footer={footer} scrollKey={`${historyCount}-${suggestions.length}`}>
-      {rep && rep.mode === "quiet" ? (
-        <p className="mb-5 rounded-lg border border-hairline bg-surface px-3 py-2 text-center text-sm text-muted">
-          {rep.autoReply ?? "On quiet hours. You can still send your question and it will be answered when they are back."}
-        </p>
-      ) : null}
-      {rep && rep.mode === "busy" ? (
-        <p className="mb-5 rounded-lg border border-hairline bg-surface px-3 py-2 text-center text-sm text-muted">
-          In class right now. You can still send your question, and replies may take a little longer.
-        </p>
-      ) : null}
-
-      {children}
+    <ChatScreen
+      header={header}
+      footer={footer}
+      floating={floating}
+      scrollKey={`${recipient}-${historyCounts[recipient]}-${suggestions.length}`}
+    >
+      {history[recipient]}
 
       {suggestions.length > 0 ? (
         <section aria-live="polite" className="mt-6 space-y-3 rounded-lg border border-accent/30 bg-accent-tint p-4">

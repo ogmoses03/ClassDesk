@@ -8,7 +8,7 @@ import { ChatThread, type ChatMessage } from "@/components/chat-thread";
 import { ContactHeader, type StudentContact } from "@/components/contact-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { flagStudentAction, resolveAsRepAction } from "./actions";
+import { closeAndReturnAction, flagStudentAction } from "./actions";
 import { ReplyForm } from "./reply-form";
 
 export const metadata: Metadata = { title: "Conversation" };
@@ -75,12 +75,21 @@ export default async function RepInquiryPage({
       actions={
         <ChatMenu>
           {inquiry.status !== "resolved" ? (
-            <form action={resolveAsRepAction}>
-              <input type="hidden" name="id" value={inquiry.id} />
-              <button type="submit" role="menuitem" className={menuItemClass}>
-                Mark resolved without replying
-              </button>
-            </form>
+            <>
+              {[
+                { reason: "resolved", label: "Mark resolved" },
+                { reason: "notice", label: "Answered in Notice Board" },
+                { reason: "faq", label: "Answered in FAQs" },
+              ].map((a) => (
+                <form key={a.reason} action={closeAndReturnAction}>
+                  <input type="hidden" name="id" value={inquiry.id} />
+                  <input type="hidden" name="reason" value={a.reason} />
+                  <button type="submit" role="menuitem" className={menuItemClass}>
+                    {a.label}
+                  </button>
+                </form>
+              ))}
+            </>
           ) : null}
           <details className="rounded-lg">
             <summary className={`${menuItemClass} cursor-pointer list-none`}>Report this student</summary>

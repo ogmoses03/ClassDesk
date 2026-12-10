@@ -18,10 +18,15 @@ interface Row {
   category: string;
   is_urgent: boolean;
   is_pinned: boolean;
+  scope_type: string;
   class_id: string | null;
   faculty_id: string | null;
+  department_ids: string[] | null;
   created_at: string;
   edited_at: string | null;
+  edited_by_name: string | null;
+  edited_by_role: string | null;
+  author_name: string;
 }
 
 export default async function RepAnnouncementsPage() {
@@ -31,9 +36,19 @@ export default async function RepAnnouncementsPage() {
   const facultyIds = new Set(options.map((o) => o.faculty_id).filter(Boolean));
 
   const supabase = await createClient();
+  const facultyList = options.map((o) => o.faculty_id).filter(Boolean) as string[];
+  const { data: deptData } =
+    facultyList.length > 0
+      ? await supabase.from("departments").select("id, name, faculty_id").in("faculty_id", facultyList).order("name")
+      : { data: [] };
+  const departments = (deptData ?? []) as { id: string; name: string; faculty_id: string }[];
+  const deptName = new Map(departments.map((d) => [d.id, d.name]));
+
   const { data } = await supabase
     .from("announcements")
-    .select("id, title, category, is_urgent, is_pinned, class_id, faculty_id, created_at, edited_at")
+    .select(
+      "id, title, category, is_urgent, is_pinned, scope_type, class_id, faculty_id, department_ids, created_at, edited_at, edited_by_name, edited_by_role, author_name",
+    )
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(50);
@@ -48,7 +63,7 @@ export default async function RepAnnouncementsPage() {
         <h1 className="text-2xl font-semibold">Post a notice</h1>
         <p className="mt-1 text-sm text-muted">Students see it in their Updates feed straight away.</p>
         <div className="mt-5">
-          <AnnouncementForm action={createAnnouncementAction} options={options} submitLabel="Post notice" />
+          <AnnouncementForm action={createAnnouncementAction} options={options} departments={departments} submitLabel="Post notice" />
         </div>
       </section>
 
@@ -77,8 +92,15 @@ export default async function RepAnnouncementsPage() {
                 </div>
                 <p className="mt-2 font-medium">{a.title}</p>
                 <p className="mt-1 text-sm text-muted">
-                  Posted {formatWhen(a.created_at)}
-                  {a.edited_at ? `, edited ${formatWhen(a.edited_at)}` : ""}
+                  {a.scope_type === "faculty"
+                    ? "Whole faculty, "
+                    : a.scope_type === "departments"
+                      ? `${(a.department_ids ?? []).map((id) => deptName.get(id) ?? "Department").join(", ")}, `
+                      : ""}
+                  posted by {a.author_name} {formatWhen(a.created_at)}
+                  {a.edited_at
+                    ? `, edited${a.edited_by_name ? ` by ${a.edited_by_name} (${a.edited_by_role})` : ""} ${formatWhen(a.edited_at)}`
+                    : ""}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">

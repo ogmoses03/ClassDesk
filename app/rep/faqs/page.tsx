@@ -16,8 +16,10 @@ interface Row {
   question: string;
   topic: string;
   is_archived: boolean;
+  scope_type: string;
   class_id: string | null;
   faculty_id: string | null;
+  department_ids: string[] | null;
 }
 
 export default async function RepFaqsPage() {
@@ -25,9 +27,17 @@ export default async function RepFaqsPage() {
   const options = scopeOptions(assignments);
 
   const supabase = await createClient();
+  const facultyList = options.map((o) => o.faculty_id).filter(Boolean) as string[];
+  const { data: deptData } =
+    facultyList.length > 0
+      ? await supabase.from("departments").select("id, name, faculty_id").in("faculty_id", facultyList).order("name")
+      : { data: [] };
+  const departments = (deptData ?? []) as { id: string; name: string; faculty_id: string }[];
+  const deptName = new Map(departments.map((d) => [d.id, d.name]));
+
   const { data } = await supabase
     .from("faqs")
-    .select("id, question, topic, is_archived, class_id, faculty_id")
+    .select("id, question, topic, is_archived, scope_type, class_id, faculty_id, department_ids")
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false })
     .limit(200);
@@ -52,7 +62,7 @@ export default async function RepFaqsPage() {
           Good answers save everyone time. You can also publish straight from a question in your inbox.
         </p>
         <div className="mt-5">
-          <FaqForm action={createFaqAction} options={options} submitLabel="Publish FAQ" />
+          <FaqForm action={createFaqAction} options={options} departments={departments} submitLabel="Publish FAQ" />
         </div>
       </section>
 
@@ -68,6 +78,9 @@ export default async function RepFaqsPage() {
                   <p className="font-medium">{f.question}</p>
                   <p className="mt-1 text-sm text-muted">
                     {TOPIC_LABEL[f.topic] ?? f.topic}
+                    {f.scope_type === "departments"
+                      ? `, for ${(f.department_ids ?? []).map((id) => deptName.get(id) ?? "a department").join(", ")}`
+                      : ""}
                     {f.is_archived ? ", archived (hidden from students)" : ""}
                   </p>
 

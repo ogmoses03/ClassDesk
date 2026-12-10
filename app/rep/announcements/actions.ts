@@ -41,11 +41,23 @@ export async function createAnnouncementAction(_prev: FormState, formData: FormD
   const scope = findScope(scopeOptions(assignments), String(formData.get("scope") ?? ""));
   if (!scope) return { error: "Choose where to post." };
 
+  // A Faculty Rep can post to the whole faculty, or only to the departments they choose.
+  const audience = String(formData.get("audience") ?? "all");
+  const departmentIds = formData.getAll("department_ids").map(String).filter(Boolean);
+  let scopeType: string = scope.scope_type;
+  let departments: string[] | null = null;
+  if (scope.scope_type === "faculty" && audience === "departments") {
+    if (departmentIds.length === 0) return { error: "Choose at least one department." };
+    scopeType = "departments";
+    departments = departmentIds;
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.from("announcements").insert({
-    scope_type: scope.scope_type,
+    scope_type: scopeType,
     class_id: scope.class_id,
     faculty_id: scope.faculty_id,
+    department_ids: departments,
     ...fields,
   });
   if (error) return { error: error.message };

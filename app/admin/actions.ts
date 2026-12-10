@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
 function friendly(error: { code?: string; message: string }) {
-  if (error.code === "23505") return "That class already has a Class Rep. Revoke the current Class Rep first.";
+  if (error.message.includes("rep_one_faculty_rep")) return "That faculty already has a Faculty Rep. Remove the current one first.";
+  if (error.code === "23505") return "That class already has a Class Rep. Remove the current Class Rep first.";
   return error.message;
 }
 

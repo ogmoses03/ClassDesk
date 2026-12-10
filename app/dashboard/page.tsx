@@ -26,8 +26,19 @@ const CATEGORY_LABEL: Record<string, string> = {
 const SCOPE_LABEL: Record<Announcement["scope_type"], string | undefined> = {
   class: undefined,
   faculty: "Whole faculty",
+  departments: "For your department",
   university: "University-wide",
 };
+
+// If someone other than the author changed the notice, say who.
+function editedLabel(n: Announcement) {
+  if (!n.edited_at) return undefined;
+  const when = formatWhen(n.edited_at);
+  if (n.edited_by && n.edited_by !== n.author_id && n.edited_by_name) {
+    return `Edited by ${n.edited_by_name}${n.edited_by_role ? `, ${n.edited_by_role}` : ""}, ${when}`;
+  }
+  return `Edited ${when}`;
+}
 
 function roleLabel(role: string) {
   return role === "Platform Admin" ? "ClassDesk team" : `Verified ${role}`;
@@ -45,7 +56,7 @@ export default async function UpdatesPage({
   let query = supabase
     .from("announcements")
     .select(
-      "id, title, body, category, is_urgent, is_pinned, author_name, author_role, scope_type, created_at, edited_at",
+      "id, title, body, category, is_urgent, is_pinned, author_id, author_name, author_role, scope_type, created_at, edited_at, edited_by, edited_by_name, edited_by_role",
     )
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
@@ -113,7 +124,7 @@ export default async function UpdatesPage({
             categoryLabel={CATEGORY_LABEL[n.category]}
             scopeLabel={SCOPE_LABEL[n.scope_type]}
             postedLabel={formatWhen(n.created_at)}
-            editedLabel={n.edited_at ? `Edited ${formatWhen(n.edited_at)}` : undefined}
+            editedLabel={editedLabel(n)}
           />
         ))}
       </div>

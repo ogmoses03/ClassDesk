@@ -17,12 +17,17 @@ export const STATUS_LABEL: Record<InquiryStatus, string> = {
 
 export const RECIPIENT_LABEL: Record<string, string> = {
   class_rep: "Class Rep",
+  assistant_rep: "Assistant Class Rep",
   faculty_rep: "Faculty Rep",
 };
+
+export const RECIPIENTS = ["class_rep", "assistant_rep", "faculty_rep"] as const;
+export type Recipient = (typeof RECIPIENTS)[number];
 
 export const SCOPE_LABEL: Record<string, string | undefined> = {
   class: undefined,
   faculty: "Whole faculty",
+  departments: "For your department",
   university: "University-wide",
 };
 

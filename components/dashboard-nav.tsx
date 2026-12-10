@@ -12,8 +12,9 @@ const items = [
   { href: "/dashboard/profile", label: "Profile", icon: User, exact: false },
 ];
 
-export function DashboardNav({ variant }: { variant: "bottom" | "side" }) {
+export function DashboardNav({ variant, showAsk = true }: { variant: "bottom" | "side"; showAsk?: boolean }) {
   const pathname = usePathname();
+  const visible = showAsk ? items : items.filter((i) => i.href !== "/dashboard/ask");
 
   const isActive = (href: string, exact: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
@@ -24,8 +25,8 @@ export function DashboardNav({ variant }: { variant: "bottom" | "side" }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="grid grid-cols-4">
-          {items.map(({ href, label, icon: Icon, exact }) => {
+        <ul className={showAsk ? "grid grid-cols-4" : "grid grid-cols-3"}>
+          {visible.map(({ href, label, icon: Icon, exact }) => {
             const active = isActive(href, exact);
             return (
               <li key={href}>
@@ -51,7 +52,7 @@ export function DashboardNav({ variant }: { variant: "bottom" | "side" }) {
   return (
     <nav aria-label="Main" className="mt-8">
       <ul className="space-y-1">
-        {items.map(({ href, label, icon: Icon, exact }) => {
+        {visible.map(({ href, label, icon: Icon, exact }) => {
           const active = isActive(href, exact);
           return (
             <li key={href}>

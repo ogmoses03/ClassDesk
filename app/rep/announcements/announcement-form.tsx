@@ -6,7 +6,7 @@ import type { ScopeOption } from "@/lib/rep";
 import { ANNOUNCEMENT_CATEGORIES, CATEGORY_LABEL } from "@/lib/labels";
 import { Field } from "@/components/field";
 import { FormError } from "@/components/form-error";
-import { ScopeSelect } from "@/components/scope-select";
+import { ScopeAudience, type DepartmentOption } from "@/components/scope-audience";
 import { SubmitButton } from "@/components/submit-button";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,11 +23,13 @@ export interface AnnouncementInitial {
 export function AnnouncementForm({
   action,
   options,
+  departments = [],
   initial,
   submitLabel,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   options?: ScopeOption[];
+  departments?: DepartmentOption[];
   initial?: AnnouncementInitial;
   submitLabel: string;
 }) {
@@ -36,7 +38,7 @@ export function AnnouncementForm({
   return (
     <form action={formAction} className="space-y-5">
       {initial ? <input type="hidden" name="id" value={initial.id} /> : null}
-      {options ? <ScopeSelect options={options} /> : null}
+      {options ? <ScopeAudience options={options} departments={departments} /> : null}
 
       <div className="space-y-1.5">
         <label htmlFor="category" className="block text-sm font-medium">

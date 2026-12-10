@@ -38,9 +38,13 @@ export interface Announcement {
   is_pinned: boolean;
   author_name: string;
   author_role: string;
-  scope_type: "class" | "faculty" | "university";
+  scope_type: "class" | "faculty" | "departments" | "university";
   created_at: string;
   edited_at: string | null;
+  author_id: string;
+  edited_by: string | null;
+  edited_by_name: string | null;
+  edited_by_role: string | null;
 }
 
 export interface Faq {
@@ -48,7 +52,7 @@ export interface Faq {
   question: string;
   answer: string;
   topic: string;
-  scope_type: "class" | "faculty" | "university";
+  scope_type: "class" | "faculty" | "departments" | "university";
 }
 
 export type InquiryStatus = "pending" | "answered" | "resolved";
@@ -58,7 +62,7 @@ export interface InquirySummary {
   subject: string;
   topic: string;
   status: InquiryStatus;
-  recipient: "class_rep" | "faculty_rep";
+  recipient: "class_rep" | "assistant_rep" | "faculty_rep";
   created_at: string;
 }
 

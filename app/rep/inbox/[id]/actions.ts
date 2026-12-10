@@ -54,3 +54,17 @@ export async function flagStudentAction(formData: FormData): Promise<void> {
 
   redirect(`/rep/inbox/${id}?flagged=1`);
 }
+
+// Closes the conversation (resolved, answered on the Notice Board, or answered in the FAQs) and returns to the inbox.
+export async function closeAndReturnAction(formData: FormData): Promise<void> {
+  const id = String(formData.get("id") ?? "");
+  const reason = String(formData.get("reason") ?? "resolved");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("close_inquiry", { p_inquiry_id: id, p_reason: reason });
+  if (error) redirect(`/rep/inbox/${id}?error=${encodeURIComponent(error.message)}`);
+
+  revalidatePath("/rep/overview");
+  revalidatePath("/rep/inbox");
+  redirect("/rep/inbox");
+}

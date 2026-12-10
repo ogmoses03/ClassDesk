@@ -42,10 +42,11 @@ export default async function ProfilePage() {
   if (!profile) redirect("/onboarding");
 
   const supabase = await createClient();
-  const [phoneResult, matricResult, codeResult, requestsResult] = await Promise.all([
+  const [phoneResult, matricResult, codeResult, rolesResult, requestsResult] = await Promise.all([
     supabase.rpc("get_my_phone"),
     supabase.rpc("get_my_matric"),
     supabase.rpc("get_my_class_code"),
+    supabase.rpc("available_rep_roles"),
     supabase
       .from("rep_assignments")
       .select("id, role, status, requested_at")
@@ -57,6 +58,7 @@ export default async function ProfilePage() {
   const phone = (phoneResult.data ?? null) as string | null;
   const matric = (matricResult.data ?? null) as string | null;
   const classCode = (codeResult.data ?? null) as string | null;
+  const openRoles = (rolesResult.data ?? []) as string[];
   const requests = (requestsResult.data ?? []) as RequestRow[];
   const isRep = requests.some((r) => r.status === "approved");
   const hasLiveRequest = requests.some((r) => r.status === "pending");
@@ -136,7 +138,7 @@ export default async function ProfilePage() {
 
             {!hasLiveRequest ? (
               <div className="mt-4">
-                <RepAccessForm />
+                <RepAccessForm roles={openRoles} />
               </div>
             ) : null}
           </>
