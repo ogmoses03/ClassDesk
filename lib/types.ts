@@ -10,6 +10,7 @@ export interface Profile {
   matric_number: string;
   status: "active" | "alumni" | "removed";
   blocked_until: string | null;
+  has_phone: boolean;
   classes: {
     level: number;
     departments: {
@@ -21,6 +22,7 @@ export interface Profile {
 }
 
 export interface RepRow {
+  rep_user_id: string;
   rep_name: string;
   rep_role: "class_rep" | "assistant_rep" | "faculty_rep";
   scope_type: "class" | "faculty";

@@ -1,18 +1,65 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
+import { formatWhen } from "@/lib/format";
+import { PhoneForm } from "@/components/phone-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { RepAccessForm } from "./rep-access-form";
 
 export const metadata: Metadata = { title: "Profile" };
+
+const ROLE_LABEL: Record<string, string> = {
+  class_rep: "Class Rep",
+  assistant_rep: "Assistant Class Rep",
+  faculty_rep: "Faculty Rep",
+};
+
+const REQUEST_STATUS: Record<string, string> = {
+  pending: "Waiting for review",
+  approved: "Approved",
+  rejected: "Not approved",
+  revoked: "Removed",
+};
+
+interface RequestRow {
+  id: string;
+  role: string;
+  status: string;
+  requested_at: string;
+}
+
+function maskPhone(phone: string | null) {
+  if (!phone) return "Not added";
+  return `${phone.slice(0, 4)} ••• ••• ${phone.slice(-4)}`;
+}
 
 export default async function ProfilePage() {
   const { profile } = await getViewer();
   if (!profile) redirect("/onboarding");
 
+  const supabase = await createClient();
+  const [phoneResult, requestsResult] = await Promise.all([
+    supabase.rpc("get_my_phone"),
+    supabase
+      .from("rep_assignments")
+      .select("id, role, status, requested_at")
+      .eq("user_id", profile.id)
+      .order("requested_at", { ascending: false })
+      .limit(5),
+  ]);
+
+  const phone = (phoneResult.data ?? null) as string | null;
+  const requests = (requestsResult.data ?? []) as RequestRow[];
+  const isRep = requests.some((r) => r.status === "approved");
+  const hasLiveRequest = requests.some((r) => r.status === "pending");
+
   const rows = [
     { label: "Name", value: profile.full_name },
     { label: "Matric number", value: profile.matric_number },
+    { label: "Phone", value: maskPhone(phone) },
     { label: "Faculty", value: profile.classes.departments.faculties.name },
     { label: "Department", value: profile.classes.departments.name },
     { label: "Part", value: `Part ${profile.classes.level}` },
@@ -20,32 +67,79 @@ export default async function ProfilePage() {
   ];
 
   return (
-    <div>
-      <h1 className="text-2xl font-semibold">Profile</h1>
+    <div className="space-y-10">
+      <section>
+        <h1 className="text-2xl font-semibold">Profile</h1>
 
-      <dl className="mt-5 divide-y divide-hairline rounded-lg border border-hairline bg-surface">
-        {rows.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-4 px-4 py-3">
-            <dt className="text-sm text-muted">{row.label}</dt>
-            <dd className="text-right font-medium">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl className="mt-5 divide-y divide-hairline rounded-lg border border-hairline bg-surface">
+          {rows.map((row) => (
+            <div key={row.label} className="flex items-baseline justify-between gap-4 px-4 py-3">
+              <dt className="text-sm text-muted">{row.label}</dt>
+              <dd className="text-right font-medium">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
 
-      <p className="mt-4 text-sm text-muted">
-        Your part updates automatically at the start of each session. To change department, ask your faculty rep
-        to approve a transfer.
-      </p>
+        <p className="mt-4 text-sm text-muted">
+          Your part updates automatically at the start of each session. To change department, ask your faculty rep
+          to approve a transfer.
+        </p>
+      </section>
 
-      <section className="mt-8">
+      <section>
+        <h2 className="text-lg font-semibold">Change phone number</h2>
+        <p className="mt-1 text-sm text-muted">Only the platform admin can see it.</p>
+        <div className="mt-3">
+          <PhoneForm label="New phone number" />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">Rep access</h2>
+        {isRep ? (
+          <p className="mt-1 text-muted">
+            You are a verified rep.{" "}
+            <Link href="/rep/inbox" className="font-medium text-accent underline underline-offset-4">
+              Open the rep workspace
+            </Link>
+          </p>
+        ) : (
+          <>
+            <p className="mt-1 text-sm text-muted">
+              Class and faculty reps are approved by the platform admin so nobody can pretend to be one.
+            </p>
+
+            {requests.length > 0 ? (
+              <ul className="mt-3 divide-y divide-hairline rounded-lg border border-hairline bg-surface">
+                {requests.map((r) => (
+                  <li key={r.id} className="flex items-baseline justify-between gap-4 px-4 py-3">
+                    <span>
+                      {ROLE_LABEL[r.role] ?? r.role}
+                      <span className="block text-sm text-muted">{formatWhen(r.requested_at)}</span>
+                    </span>
+                    <span className="text-sm font-medium">{REQUEST_STATUS[r.status] ?? r.status}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {!hasLiveRequest ? (
+              <div className="mt-4">
+                <RepAccessForm />
+              </div>
+            ) : null}
+          </>
+        )}
+      </section>
+
+      <section>
         <h2 className="text-lg font-semibold">Appearance</h2>
-        <p className="mt-1 text-sm text-muted">ClassDesk opens in light mode. Switch to dark if you prefer it.</p>
         <div className="mt-3">
           <ThemeToggle />
         </div>
       </section>
 
-      <form action="/auth/signout" method="post" className="mt-8">
+      <form action="/auth/signout" method="post">
         <Button type="submit" variant="secondary">
           Log out
         </Button>

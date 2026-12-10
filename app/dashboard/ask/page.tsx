@@ -46,7 +46,10 @@ export default async function AskPage() {
   // Oldest first, like any chat: the newest conversation sits just above the message box.
   const conversations = ((listResult.data ?? []) as InquiryDetail[]).slice().reverse();
   const openCount = openResult.count ?? 0;
-  const reps = (repsResult.data ?? []) as RepRow[];
+  const allReps = (repsResult.data ?? []) as RepRow[];
+  const iAmARep = allReps.some((r) => r.rep_user_id === profile.id);
+  // You can never message yourself, so you are left out of the list of reps to contact.
+  const reps = allReps.filter((r) => r.rep_user_id !== profile.id);
   const classRep = toRepInfo(reps.find((r) => r.rep_role === "class_rep") ?? reps.find((r) => r.rep_role === "assistant_rep"));
   const facultyRep = toRepInfo(reps.find((r) => r.rep_role === "faculty_rep"));
 
@@ -71,6 +74,10 @@ export default async function AskPage() {
   let blockedMessage: string | null = null;
   if (profile.status === "alumni") blockedMessage = "Alumni accounts can read updates and FAQs but cannot send new questions.";
   else if (blockedUntil) blockedMessage = `New questions are paused until ${formatWhen(blockedUntil)}.`;
+  else if (!classRep && !facultyRep)
+    blockedMessage = iAmARep
+      ? "You are the rep here, so there is nobody else to message. Your own inbox is in the rep workspace."
+      : "No verified rep is available yet. Check the FAQs for now.";
   else if (openCount >= OPEN_LIMIT)
     blockedMessage = `You have ${OPEN_LIMIT} open conversations. Wait for a reply, or mark one resolved, before starting another.`;
 

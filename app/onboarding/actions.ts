@@ -13,16 +13,18 @@ export async function completeOnboardingAction(
   const fullName = String(formData.get("full_name") ?? "");
   const matric = String(formData.get("matric_number") ?? "");
   const classCode = String(formData.get("class_code") ?? "");
+  const phone = String(formData.get("phone_number") ?? "");
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("complete_onboarding", {
     p_full_name: fullName,
     p_matric_number: matric,
     p_class_code: classCode,
+    p_phone_number: phone,
   });
 
   if (error) return { error: error.message };
-  redirect("/dashboard");
+  redirect("/");
 }
 
 export async function rejoinAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -32,5 +34,5 @@ export async function rejoinAction(_prev: FormState, formData: FormData): Promis
   const { error } = await supabase.rpc("rejoin_with_code", { p_class_code: classCode });
 
   if (error) return { error: error.message };
-  redirect("/dashboard");
+  redirect("/");
 }

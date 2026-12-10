@@ -47,6 +47,15 @@ export function JoinForm({ defaultName }: { defaultName?: string }) {
         required
         hint="Exactly as it appears on your student ID. Each matric number can have one account."
       />
+      <Field
+        id="phone_number"
+        label="Phone number"
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        required
+        hint="Used to verify your account. Other students and reps cannot see it. For example 0803 123 4567."
+      />
       <ClassCodeField />
       <FormError message={state?.error} />
       <SubmitButton pendingText="Joining">Join my class</SubmitButton>

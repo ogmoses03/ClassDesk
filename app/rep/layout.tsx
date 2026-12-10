@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getRepContext, ROLE_LABEL } from "@/lib/rep";
+import { getViewer } from "@/lib/viewer";
 import { Wordmark } from "@/components/wordmark";
 import { RepNav } from "@/components/rep-nav";
 
@@ -10,6 +11,9 @@ export default async function RepLayout({ children }: { children: React.ReactNod
   if (!user) redirect("/login");
   // Only verified reps get in. Everyone else goes back to the student area.
   if (assignments.length === 0) redirect("/dashboard");
+
+  const { profile } = await getViewer();
+  if (profile && !profile.has_phone) redirect("/onboarding/phone");
 
   const first = assignments[0];
   const where =
