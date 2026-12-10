@@ -18,8 +18,8 @@ export function PhoneForm({ next, label = "Phone number" }: { next?: string; lab
         type="tel"
         inputMode="tel"
         autoComplete="tel"
+        placeholder="0803 123 4567"
         required
-        hint="For example 0803 123 4567. Other students and reps cannot see it."
       />
       <FormError message={state?.error} />
       {state?.message ? <p className="text-sm text-resolved">{state.message}</p> : null}

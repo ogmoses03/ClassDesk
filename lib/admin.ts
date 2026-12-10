@@ -25,7 +25,7 @@ export async function namesFor(ids: string[]) {
   if (unique.length === 0) return map;
 
   const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("id, full_name, matric_number").in("id", unique);
+  const { data } = await supabase.rpc("admin_names", { p_ids: unique });
   for (const p of (data ?? []) as { id: string; full_name: string; matric_number: string }[]) {
     map.set(p.id, p);
   }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Inbox, LayoutDashboard, Megaphone } from "lucide-react";
+import { BookOpen, Inbox, LayoutDashboard, Megaphone, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -10,6 +10,7 @@ const items = [
   { href: "/rep/overview", label: "Overview", icon: LayoutDashboard, exact: false },
   { href: "/rep/announcements", label: "Notices", icon: Megaphone, exact: false },
   { href: "/rep/faqs", label: "FAQs", icon: BookOpen, exact: false },
+  { href: "/rep/team", label: "Reps", icon: Users, exact: false },
 ];
 
 export function RepNav({ variant }: { variant: "bottom" | "side" }) {
@@ -24,7 +25,7 @@ export function RepNav({ variant }: { variant: "bottom" | "side" }) {
         aria-label="Rep workspace"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {items.map(({ href, label, icon: Icon, exact }) => {
             const active = isActive(href, exact);
             return (

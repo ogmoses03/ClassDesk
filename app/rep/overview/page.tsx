@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getRepContext, ROLE_LABEL } from "@/lib/rep";
 import { startOfTodayLagos } from "@/lib/format";
+import { CopyButton } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
 import { regenerateCodeAction } from "../actions";
 import { StatusForm } from "../status-form";
@@ -79,9 +80,14 @@ export default async function RepOverviewPage() {
                 <p className="text-sm text-muted">
                   {a.classes!.departments.name}, Part {a.classes!.level} ({ROLE_LABEL[a.role]})
                 </p>
-                <p className="mt-1 select-all font-serif text-2xl font-semibold tracking-widest">
-                  {codes.get(a.class_id as string) ?? "Not available"}
-                </p>
+                <div className="mt-1 flex items-center justify-between gap-3">
+                  <p className="select-all font-serif text-2xl font-semibold tracking-widest">
+                    {codes.get(a.class_id as string) ?? "Not available"}
+                  </p>
+                  {codes.get(a.class_id as string) ? (
+                    <CopyButton text={codes.get(a.class_id as string) as string} label="Copy code" />
+                  ) : null}
+                </div>
                 <details className="mt-3">
                   <summary className="cursor-pointer text-sm font-medium text-accent">Regenerate this code</summary>
                   <form action={regenerateCodeAction} className="mt-3 space-y-2">

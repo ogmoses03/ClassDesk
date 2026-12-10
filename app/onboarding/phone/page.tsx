@@ -21,7 +21,7 @@ export default async function PhonePage() {
       <div className="flex-1 py-10">
         <h1 className="text-3xl font-semibold">Add your phone number</h1>
         <p className="mt-2 text-muted">
-          ClassDesk now asks everyone for a phone number to help verify accounts. It stays private.
+          ClassDesk now asks everyone for a phone number to help verify accounts, and each number can be used on one account only.
         </p>
         <div className="mt-8">
           <PhoneForm next="/" />

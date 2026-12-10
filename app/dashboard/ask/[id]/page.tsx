@@ -135,7 +135,7 @@ export default async function InquiryPage({
           {actionError}
         </p>
       ) : null}
-      <ChatThread messages={messages} mineName={profile?.full_name ?? "You"} otherName={repName} />
+      <ChatThread messages={messages} />
     </ChatScreen>
   );
 }

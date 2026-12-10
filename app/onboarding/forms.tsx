@@ -53,8 +53,8 @@ export function JoinForm({ defaultName }: { defaultName?: string }) {
         type="tel"
         inputMode="tel"
         autoComplete="tel"
+        placeholder="0803 123 4567"
         required
-        hint="Used to verify your account. Other students and reps cannot see it. For example 0803 123 4567."
       />
       <ClassCodeField />
       <FormError message={state?.error} />

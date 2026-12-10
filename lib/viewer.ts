@@ -16,7 +16,7 @@ export const getViewer = cache(async () => {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, matric_number, status, blocked_until, has_phone, classes(level, departments(name, short_code, faculties(name)))",
+      "id, full_name, status, blocked_until, has_phone, classes(level, departments(name, short_code, faculties(name)))",
     )
     .eq("id", user.id)
     .maybeSingle();

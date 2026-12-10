@@ -1,8 +1,8 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { BackButton } from "@/components/back-button";
 
 // The top bar of a chat: back arrow, who you are talking to, their status, and a menu on the right.
+// The back arrow returns to the page you came from; "backHref" is only used if there is none.
 export function ChatHeader({
   backHref,
   backLabel,
@@ -20,13 +20,7 @@ export function ChatHeader({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <Link
-        href={backHref}
-        aria-label={backLabel}
-        className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-accent-tint"
-      >
-        <ArrowLeft size={20} aria-hidden="true" />
-      </Link>
+      <BackButton fallbackHref={backHref} label={backLabel} />
 
       <Avatar name={name} tone="solid" className="size-10 text-base" />
 

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getViewer } from "@/lib/viewer";
 import type { InquiryDetail, InquiryMessage } from "@/lib/types";
-import { RECIPIENT_LABEL, TOPIC_LABEL } from "@/lib/labels";
-import { formatWhen } from "@/lib/format";
-import { ChatHeader } from "@/components/chat-header";
 import { ChatMenu, menuItemClass } from "@/components/chat-menu";
 import { ChatScreen } from "@/components/chat-screen";
 import { ChatThread, type ChatMessage } from "@/components/chat-thread";
+import { ContactHeader, type StudentContact } from "@/components/contact-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { flagStudentAction, resolveAsRepAction } from "./actions";
@@ -17,7 +14,7 @@ import { ReplyForm } from "./reply-form";
 export const metadata: Metadata = { title: "Conversation" };
 
 interface Detail extends InquiryDetail {
-  profiles: { full_name: string; matric_number: string } | null;
+  profiles: { full_name: string } | null;
   classes: { level: number; departments: { name: string } } | null;
 }
 
@@ -30,28 +27,32 @@ export default async function RepInquiryPage({
 }) {
   const { id } = await params;
   const { error: actionError, flagged } = await searchParams;
-  const { profile: me } = await getViewer();
 
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("inquiries")
-    .select(
-      "id, student_id, recipient, topic, subject, details, status, followup_count, published_faq_id, created_at, resolved_at, profiles(full_name, matric_number), classes(level, departments(name))",
-    )
-    .eq("id", id)
-    .maybeSingle();
+  const [inquiryResult, messageResult, contactResult] = await Promise.all([
+    supabase
+      .from("inquiries")
+      .select(
+        "id, student_id, recipient, topic, subject, details, status, followup_count, published_faq_id, created_at, resolved_at, profiles(full_name), classes(level, departments(name))",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("inquiry_messages")
+      .select("id, author_kind, body, created_at")
+      .eq("inquiry_id", id)
+      .order("created_at", { ascending: true }),
+    supabase.rpc("inquiry_student_contact", { p_inquiry_id: id }),
+  ]);
 
-  const inquiry = data as unknown as Detail | null;
+  const inquiry = inquiryResult.data as unknown as Detail | null;
   if (!inquiry) notFound();
 
-  const { data: messageData } = await supabase
-    .from("inquiry_messages")
-    .select("id, author_kind, body, created_at")
-    .eq("inquiry_id", id)
-    .order("created_at", { ascending: true });
-  const replies = (messageData ?? []) as InquiryMessage[];
+  const replies = (messageResult.data ?? []) as InquiryMessage[];
+  const contact = ((contactResult.data ?? []) as StudentContact[])[0] ?? null;
 
-  const studentName = inquiry.profiles?.full_name ?? "Student";
+  const studentName = contact?.full_name ?? inquiry.profiles?.full_name ?? "Student";
+  const department = contact?.department ?? inquiry.classes?.departments.name ?? "";
 
   // From the rep's side, the rep's own messages sit on the right.
   const messages: ChatMessage[] = [
@@ -64,21 +65,13 @@ export default async function RepInquiryPage({
     })),
   ];
 
-  const subtitle = [
-    inquiry.profiles?.matric_number,
-    inquiry.classes ? `${inquiry.classes.departments.name}, Part ${inquiry.classes.level}` : null,
-    `${TOPIC_LABEL[inquiry.topic] ?? inquiry.topic} to ${RECIPIENT_LABEL[inquiry.recipient]}`,
-    `started ${formatWhen(inquiry.created_at)}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
   const header = (
-    <ChatHeader
+    <ContactHeader
       backHref="/rep/inbox"
-      backLabel="Back to the inbox"
+      backLabel="Go back"
       name={studentName}
-      subtitle={subtitle}
+      subtitle={department}
+      contact={contact}
       actions={
         <ChatMenu>
           {inquiry.status !== "resolved" ? (
@@ -131,7 +124,7 @@ export default async function RepInquiryPage({
           Done. This student cannot send new questions for 7 days.
         </p>
       ) : null}
-      <ChatThread messages={messages} mineName={me?.full_name ?? "You"} otherName={studentName} />
+      <ChatThread messages={messages} />
     </ChatScreen>
   );
 }

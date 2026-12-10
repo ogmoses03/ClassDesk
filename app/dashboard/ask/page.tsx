@@ -109,7 +109,6 @@ export default async function AskPage() {
           {conversations.map((c) => {
             const replies = messagesByInquiry.get(c.id) ?? [];
             const label = RECIPIENT_LABEL[c.recipient];
-            const otherName = (c.recipient === "faculty_rep" ? facultyRep?.name : classRep?.name) ?? label;
             const messages: ChatMessage[] = [
               { id: "question", mine: true, body: c.details, created_at: c.created_at },
               ...replies.map((m) => ({
@@ -132,7 +131,7 @@ export default async function AskPage() {
                   </Link>
                 </div>
 
-                <ChatThread messages={messages} mineName={profile.full_name} otherName={otherName} />
+                <ChatThread messages={messages} />
 
                 {c.status === "pending" ? (
                   <p className="text-center text-xs text-muted">Waiting for a reply.</p>

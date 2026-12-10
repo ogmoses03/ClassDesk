@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 import { formatWhen } from "@/lib/format";
+import { CopyButton } from "@/components/copy-button";
 import { PhoneForm } from "@/components/phone-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -41,8 +42,10 @@ export default async function ProfilePage() {
   if (!profile) redirect("/onboarding");
 
   const supabase = await createClient();
-  const [phoneResult, requestsResult] = await Promise.all([
+  const [phoneResult, matricResult, codeResult, requestsResult] = await Promise.all([
     supabase.rpc("get_my_phone"),
+    supabase.rpc("get_my_matric"),
+    supabase.rpc("get_my_class_code"),
     supabase
       .from("rep_assignments")
       .select("id, role, status, requested_at")
@@ -52,13 +55,15 @@ export default async function ProfilePage() {
   ]);
 
   const phone = (phoneResult.data ?? null) as string | null;
+  const matric = (matricResult.data ?? null) as string | null;
+  const classCode = (codeResult.data ?? null) as string | null;
   const requests = (requestsResult.data ?? []) as RequestRow[];
   const isRep = requests.some((r) => r.status === "approved");
   const hasLiveRequest = requests.some((r) => r.status === "pending");
 
   const rows = [
     { label: "Name", value: profile.full_name },
-    { label: "Matric number", value: profile.matric_number },
+    { label: "Matric number", value: matric ?? "Not available" },
     { label: "Phone", value: maskPhone(phone) },
     { label: "Faculty", value: profile.classes.departments.faculties.name },
     { label: "Department", value: profile.classes.departments.name },
@@ -80,6 +85,17 @@ export default async function ProfilePage() {
           ))}
         </dl>
 
+        {classCode ? (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-hairline bg-surface px-4 py-3">
+            <div>
+              <p className="text-sm text-muted">Your class code</p>
+              <p className="select-all font-serif text-xl font-semibold tracking-widest">{classCode}</p>
+              <p className="mt-0.5 text-sm text-muted">Share it with classmates in your department and part.</p>
+            </div>
+            <CopyButton text={classCode} label="Copy code" />
+          </div>
+        ) : null}
+
         <p className="mt-4 text-sm text-muted">
           Your part updates automatically at the start of each session. To change department, ask your faculty rep
           to approve a transfer.
@@ -88,14 +104,13 @@ export default async function ProfilePage() {
 
       <section>
         <h2 className="text-lg font-semibold">Change phone number</h2>
-        <p className="mt-1 text-sm text-muted">Only the platform admin can see it.</p>
         <div className="mt-3">
           <PhoneForm label="New phone number" />
         </div>
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Rep access</h2>
+        <h2 className="text-lg font-semibold">Rep Request</h2>
         {isRep ? (
           <p className="mt-1 text-muted">
             You are a verified rep.{" "}
@@ -105,10 +120,6 @@ export default async function ProfilePage() {
           </p>
         ) : (
           <>
-            <p className="mt-1 text-sm text-muted">
-              Class and faculty reps are approved by the platform admin so nobody can pretend to be one.
-            </p>
-
             {requests.length > 0 ? (
               <ul className="mt-3 divide-y divide-hairline rounded-lg border border-hairline bg-surface">
                 {requests.map((r) => (

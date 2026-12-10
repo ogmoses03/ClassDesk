@@ -7,7 +7,6 @@ export type FormState = { error?: string; message?: string } | undefined;
 export interface Profile {
   id: string;
   full_name: string;
-  matric_number: string;
   status: "active" | "alumni" | "removed";
   blocked_until: string | null;
   has_phone: boolean;

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 // A full chat screen: a header that stays put, a thread that scrolls, and a message box that
-// stays glued just above the navigation bar. It opens at the latest message, like any chat app.
+// stays glued to the bottom. The navigation bar is hidden while you are in a chat. It opens at the latest message, like any chat app.
 export function ChatScreen({
   header,
   footer,
@@ -27,7 +27,7 @@ export function ChatScreen({
   }, [scrollKey]);
 
   return (
-    <div className="fixed inset-x-0 top-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex flex-col bg-paper md:bottom-0 md:left-[232px]">
+    <div className="fixed inset-0 z-50 flex flex-col bg-paper md:left-[232px]">
       <div className="shrink-0 border-b border-hairline bg-paper px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <div className="mx-auto w-full max-w-2xl">{header}</div>
       </div>
@@ -36,7 +36,7 @@ export function ChatScreen({
         <div className="mx-auto w-full max-w-2xl">{children}</div>
       </div>
 
-      <div className="max-h-[55dvh] shrink-0 overflow-y-auto border-t border-hairline bg-paper px-4 py-3">
+      <div className="max-h-[55dvh] shrink-0 overflow-y-auto border-t border-hairline bg-paper px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3">
         <div className="mx-auto w-full max-w-2xl">{footer}</div>
       </div>
     </div>
