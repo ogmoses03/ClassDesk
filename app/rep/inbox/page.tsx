@@ -6,9 +6,8 @@ import type { InquiryStatus } from "@/lib/types";
 import { RECIPIENT_LABEL, RECIPIENTS, TOPICS, TOPIC_LABEL, type Recipient } from "@/lib/labels";
 import { formatWhen } from "@/lib/format";
 import { StatusBadge } from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+import { CloseMenu } from "@/components/close-menu";
 import { cn } from "@/lib/utils";
-import { closeInquiryAction } from "./actions";
 
 export const metadata: Metadata = { title: "Inbox" };
 
@@ -30,12 +29,6 @@ const STATUSES = [
   { key: "answered", label: "Answered" },
   { key: "resolved", label: "Resolved" },
   { key: "all", label: "All" },
-];
-
-const QUICK_ACTIONS = [
-  { reason: "resolved", label: "Resolved" },
-  { reason: "notice", label: "Answered in Notices" },
-  { reason: "faq", label: "Answered in FAQs" },
 ];
 
 export default async function InboxPage({
@@ -149,46 +142,46 @@ export default async function InboxPage({
         ) : null}
 
         {rows.length > 0 ? (
-          <ul className="divide-y divide-hairline rounded-lg border border-hairline bg-surface">
+          <ul className="space-y-3">
             {rows.map((r) => (
-              <li key={r.id} className="px-4 py-3">
-                <Link href={`/rep/inbox/${r.id}`} className="flex items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{r.student_name}</p>
-                    <p className="truncate text-sm text-muted">
-                      {r.department}, Part {r.level}, {TOPIC_LABEL[r.topic] ?? r.topic}
-                    </p>
-                    <p className="mt-0.5 truncate text-sm">{r.last_body}</p>
+              <li
+                key={r.id}
+                className="rounded-2xl border border-hairline bg-surface p-4 transition-shadow hover:shadow-[0_12px_30px_-18px_rgba(20,22,28,0.3)]"
+              >
+                <Link href={`/rep/inbox/${r.id}`} className="block">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="truncate font-serif text-lg font-semibold">{r.student_name}</p>
+                    <span className="shrink-0 pt-1 text-xs text-muted">{formatWhen(r.last_at)}</span>
                   </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <span className="text-xs text-muted">{formatWhen(r.last_at)}</span>
-                    {r.unanswered > 0 ? (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <span className="rounded-full bg-paper px-2.5 py-0.5 text-xs text-muted">
+                      {r.department}, Part {r.level}
+                    </span>
+                    <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-xs font-medium text-accent">
+                      {TOPIC_LABEL[r.topic] ?? r.topic}
+                    </span>
+                  </div>
+                  <p className="mt-3 line-clamp-2 text-ink">{r.last_body}</p>
+                </Link>
+
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-3">
+                  {r.unanswered > 0 ? (
+                    <span className="inline-flex items-center gap-2 text-sm text-muted">
                       <span
-                        aria-label={`${r.unanswered} unanswered ${r.unanswered === 1 ? "message" : "messages"}`}
+                        aria-hidden="true"
                         className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-accent-contrast"
                       >
                         {r.unanswered}
                       </span>
-                    ) : (
-                      <StatusBadge status={r.status} />
-                    )}
-                  </div>
-                </Link>
-
-                {r.status !== "resolved" ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {QUICK_ACTIONS.map((a) => (
-                      <form key={a.reason} action={closeInquiryAction}>
-                        <input type="hidden" name="id" value={r.id} />
-                        <input type="hidden" name="reason" value={a.reason} />
-                        <input type="hidden" name="back" value={here} />
-                        <Button type="submit" variant="secondary" className="h-9 px-3 text-sm">
-                          {a.label}
-                        </Button>
-                      </form>
-                    ))}
-                  </div>
-                ) : null}
+                      <span>
+                        {r.unanswered === 1 ? "unanswered message" : "unanswered messages"}
+                      </span>
+                    </span>
+                  ) : (
+                    <StatusBadge status={r.status} />
+                  )}
+                  {r.status !== "resolved" ? <CloseMenu inquiryId={r.id} back={here} /> : null}
+                </div>
               </li>
             ))}
           </ul>

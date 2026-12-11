@@ -89,3 +89,13 @@ domain you'll want to buy later.
 | `components/` | Shared pieces (buttons, fields, notice card, navigation). |
 
 Design tokens (colours, fonts) are in `app/globals.css`.
+
+## Installable app and offline reading
+
+- `public/sw.js` is the service worker. It keeps build files, saves the Updates and FAQs pages after you open them,
+  and shows `/offline` when something was never opened. It never saves conversations, the rep workspace, the admin
+  panel, notifications or profile details, and signing in or out clears every saved page.
+- It only registers in production (`npm run build` then `npm start`, or the Vercel deployment), not in `npm run dev`.
+- To test offline: open Updates and FAQs once, turn on airplane mode, then reload.
+- After changing `sw.js`, raise `VERSION` at the top of the file so phones drop the old cache.
+- The Install card is on the Profile page. Android shows an Install button; iPhone shows the Add to Home Screen steps.

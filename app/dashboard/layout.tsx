@@ -6,17 +6,11 @@ import { getViewer } from "@/lib/viewer";
 import type { RepRow } from "@/lib/types";
 import { Wordmark } from "@/components/wordmark";
 import { DashboardNav } from "@/components/dashboard-nav";
-import { cn } from "@/lib/utils";
-
-const MODE_LABEL: Record<RepRow["mode"], string> = {
-  active: "Active",
-  busy: "In class",
-  quiet: "Quiet hours",
-};
+import { RepsStatus, type RepSummary } from "@/components/reps-status";
 
 const STATUS_ROLES = [
   { role: "class_rep", label: "Class Rep" },
-  { role: "assistant_rep", label: "Assistant" },
+  { role: "assistant_rep", label: "Assistant Class Rep" },
   { role: "faculty_rep", label: "Faculty Rep" },
 ] as const;
 
@@ -44,10 +38,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
   ]);
 
   const reps = (repsResult.data ?? []) as RepRow[];
-  const statuses = STATUS_ROLES.map(({ role, label }) => ({
-    label,
-    mode: summarize(reps.filter((r) => r.rep_role === role)),
-  })).filter((x) => x.mode !== null) as { label: string; mode: RepRow["mode"] }[];
+  const repSummaries = STATUS_ROLES.map(({ role, label }): RepSummary | null => {
+    const rows = reps.filter((r) => r.rep_role === role);
+    const mode = summarize(rows);
+    if (!mode) return null;
+    const pick = rows.find((r) => r.mode === mode) ?? rows[0];
+    return {
+      key: role,
+      role: label,
+      names: rows.map((r) => r.rep_name).join(", "),
+      mode,
+      note: mode === "quiet" ? pick.auto_reply : null,
+    };
+  }).filter((x): x is RepSummary => x !== null);
   const unread = unreadResult.count ?? 0;
   const isRep = (repRoleResult.count ?? 0) > 0;
   const isAdmin = (adminResult.count ?? 0) > 0;
@@ -66,21 +69,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="mx-auto flex w-full max-w-2xl items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate font-serif text-lg font-semibold">{contextLabel}</p>
-              {statuses.length === 0 ? (
-                <p className="mt-0.5 text-sm text-muted">No verified reps yet</p>
-              ) : (
-                <ul className="mt-0.5 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-muted">
-                  {statuses.map((x) => (
-                    <li key={x.label} className="flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className={cn("inline-block size-2 rounded-full", x.mode === "active" ? "bg-resolved" : "bg-muted/60")}
-                      />
-                      {x.label}: {MODE_LABEL[x.mode]}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <div className="mt-1.5">
+                <RepsStatus reps={repSummaries} askHref={isRep ? undefined : "/dashboard/ask"} />
+              </div>
             </div>
 
             <div className="ml-auto flex shrink-0 items-center">

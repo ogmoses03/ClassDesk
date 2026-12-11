@@ -5,9 +5,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 import { formatWhen } from "@/lib/format";
 import { CopyButton } from "@/components/copy-button";
+import { InstallApp } from "@/components/install-app";
+import { LogoutForm } from "@/components/logout-form";
 import { PhoneForm } from "@/components/phone-form";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
 import { RepAccessForm } from "./rep-access-form";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -146,17 +147,20 @@ export default async function ProfilePage() {
       </section>
 
       <section>
+        <h2 className="text-lg font-semibold">Install the app</h2>
+        <div className="mt-3">
+          <InstallApp />
+        </div>
+      </section>
+
+      <section>
         <h2 className="text-lg font-semibold">Appearance</h2>
         <div className="mt-3">
           <ThemeToggle />
         </div>
       </section>
 
-      <form action="/auth/signout" method="post">
-        <Button type="submit" variant="secondary">
-          Log out
-        </Button>
-      </form>
+      <LogoutForm />
     </div>
   );
 }
