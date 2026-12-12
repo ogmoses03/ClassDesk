@@ -78,6 +78,13 @@
 }
 
 @layer base {
+  /* While a chat is open the page itself never scrolls, so the keyboard cannot push the header away. */
+  html.chat-open,
+  html.chat-open body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   /* Every white card, field and button gets the same gentle lift.
      :where() keeps this weak, so anything with its own shadow still wins. */
   :where(.border-hairline.bg-surface) {

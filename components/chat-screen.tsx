@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-// A full chat screen: a header that stays put, a thread that scrolls, and a message box that
-// stays glued to the bottom. The navigation bar is hidden while you are in a chat.
+// A full chat screen, built to behave like WhatsApp:
+//  - the header stays at the top,
+//  - the thread scrolls in the middle,
+//  - the message box stays at the bottom.
+// When the keyboard opens, only the message box moves up. The screen follows the visible area
+// (the part of the screen not covered by the keyboard), so the header never disappears and the
+// latest message stays in view while you type.
 // "floating" is a small pill that stays visible over the top of the thread while you scroll.
 export function ChatScreen({
   header,
@@ -19,19 +24,80 @@ export function ChatScreen({
   scrollKey?: string | number;
   children: React.ReactNode;
 }) {
+  const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
+  const scrollToBottom = () => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  };
+
+  // Follow the visible area, and keep the page itself from scrolling while a chat is open.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const viewport = window.visualViewport;
+    document.documentElement.classList.add("chat-open");
+
+    const update = () => {
+      if (viewport) {
+        el.style.height = `${viewport.height}px`;
+        el.style.top = `${viewport.offsetTop}px`;
+        setKeyboardOpen(window.innerHeight - viewport.height > 120);
+      }
+      if (atBottom.current) scrollToBottom();
+    };
+
+    update();
+    viewport?.addEventListener("resize", update);
+    viewport?.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+
+    return () => {
+      viewport?.removeEventListener("resize", update);
+      viewport?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      document.documentElement.classList.remove("chat-open");
+    };
+  }, []);
+
+  // Remember whether you are reading the latest messages, and keep them in view when the space changes
+  // (the keyboard opens, or the message box grows as you type).
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const frame = requestAnimationFrame(() => {
-      el.scrollTop = el.scrollHeight;
+
+    const onScroll = () => {
+      atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+
+    const observer = new ResizeObserver(() => {
+      if (atBottom.current) scrollToBottom();
     });
+    observer.observe(el);
+
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, []);
+
+  // A new message arrived or was sent: jump to it.
+  useEffect(() => {
+    atBottom.current = true;
+    const frame = requestAnimationFrame(scrollToBottom);
     return () => cancelAnimationFrame(frame);
   }, [scrollKey]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-paper md:left-[232px]">
+    <div
+      ref={root}
+      style={{ height: "100dvh" }}
+      className="fixed left-0 right-0 top-0 z-50 flex flex-col bg-paper md:left-[248px]"
+    >
       <div className="shrink-0 bg-paper px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <div className="mx-auto w-full max-w-2xl">{header}</div>
       </div>
@@ -50,7 +116,12 @@ export function ChatScreen({
         </div>
       </div>
 
-      <div className="max-h-[55dvh] shrink-0 overflow-y-auto bg-paper px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2">
+      <div
+        className={cn(
+          "max-h-[55%] shrink-0 overflow-y-auto bg-paper px-4 pt-2",
+          keyboardOpen ? "pb-2" : "pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
+        )}
+      >
         <div className="mx-auto w-full max-w-2xl">{footer}</div>
       </div>
     </div>

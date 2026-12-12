@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronUp } from "lucide-react";
 import { submitInquiryAction } from "./actions";
 import { createClient } from "@/lib/supabase/client";
 import type { Faq } from "@/lib/types";
@@ -22,6 +22,7 @@ export interface RepInfo {
 }
 
 const MODE_LABEL = { active: "Active", busy: "In class", quiet: "Quiet hours" } as const;
+const SHORT: Record<Recipient, string> = { class_rep: "CR", assistant_rep: "AR", faculty_rep: "FR" };
 const PILL_LABEL: Record<Recipient, string> = {
   class_rep: "Class Rep",
   assistant_rep: "Assistant",
@@ -55,6 +56,7 @@ export function AskRoom({
   const firstAvailable = (["class_rep", "assistant_rep", "faculty_rep"] as const).find((r) => reps[r]) ?? "class_rep";
   const [recipient, setRecipient] = useState<Recipient>(firstAvailable);
   const [topic, setTopic] = useState("general");
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [text, setText] = useState("");
   const [suggestions, setSuggestions] = useState<Faq[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
@@ -72,6 +74,7 @@ export function AskRoom({
     }
     setText("");
     setSuggestions([]);
+    setOptionsOpen(false);
   }, [state]);
 
   // While the student types, look for FAQs that might already answer it.
@@ -117,18 +120,8 @@ export function AskRoom({
     />
   );
 
-  // The quiet hours note (or the in-class notice) stays on screen while you scroll the chat.
-  const floating =
-    rep && rep.mode === "quiet" ? (
-      <span className="line-clamp-2">
-        <span className="font-medium text-ink">Quiet hours:</span>{" "}
-        {rep.autoReply ?? "You can still send your question and it will be answered when they are back."}
-      </span>
-    ) : rep && rep.mode === "busy" ? (
-      <span>
-        <span className="font-medium text-ink">In class:</span> replies may take a little longer.
-      </span>
-    ) : null;
+  // Only the note the rep wrote stays on screen while you scroll. The status itself is in the header.
+  const floating = rep && rep.mode === "quiet" && rep.autoReply ? <span className="line-clamp-2">{rep.autoReply}</span> : null;
 
   const footer = blockedMessage ? (
     <p role="status" className="text-center text-sm text-muted">
@@ -143,68 +136,88 @@ export function AskRoom({
         if (e.target instanceof HTMLTextAreaElement) setText(e.target.value);
       }}
     >
+      <input type="hidden" name="recipient" value={recipient} />
+      <input type="hidden" name="topic" value={topic} />
       <ComposerBox
         name="details"
         placeholder={`Message your ${tag}...`}
+        leading={
+          <button
+            type="button"
+            aria-expanded={optionsOpen}
+            aria-label={`Sending to ${tag}, topic ${TOPIC_LABEL[topic]}. Change`}
+            onClick={() => setOptionsOpen((o) => !o)}
+            className="flex h-11 shrink-0 items-center gap-1 rounded-full bg-accent-tint pl-3.5 pr-2.5 text-sm font-semibold text-accent"
+          >
+            {SHORT[recipient]}
+            <ChevronUp size={14} aria-hidden="true" className={cn("transition-transform", optionsOpen && "rotate-180")} />
+          </button>
+        }
         top={
-          <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
-            <div
-              role="radiogroup"
-              aria-label="Who should answer?"
-              className="inline-flex rounded-full border border-hairline p-0.5"
-            >
-              {(["class_rep", "assistant_rep", "faculty_rep"] as const).map((value) => {
-                const available = Boolean(reps[value]);
-                return (
-                  <label
-                    key={value}
-                    title={available ? undefined : "No verified rep yet"}
-                    className={cn(
-                      "cursor-pointer rounded-full px-3 py-1 text-sm text-muted has-[:checked]:bg-accent has-[:checked]:text-accent-contrast has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
-                      !available && "cursor-not-allowed opacity-50",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="recipient"
-                      value={value}
-                      checked={recipient === value}
-                      disabled={!available}
-                      onChange={() => setRecipient(value)}
-                      className="sr-only"
-                    />
-                    {PILL_LABEL[value]}
-                  </label>
-                );
-              })}
-            </div>
+          optionsOpen ? (
+            <div className="space-y-3 border-b border-hairline px-3 pb-3 pt-3">
+              <div>
+                <p className="mb-1.5 text-xs font-medium text-muted">Send to</p>
+                <div role="radiogroup" aria-label="Who should answer?" className="flex flex-wrap gap-1.5">
+                  {(["class_rep", "assistant_rep", "faculty_rep"] as const).map((value) => {
+                    const available = Boolean(reps[value]);
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={recipient === value}
+                        disabled={!available}
+                        title={available ? undefined : "No verified rep yet"}
+                        onClick={() => setRecipient(value)}
+                        className={cn(
+                          "h-8 rounded-full border px-3 text-sm transition-colors",
+                          recipient === value
+                            ? "border-accent bg-accent text-accent-contrast"
+                            : "border-hairline bg-surface text-muted hover:bg-accent-tint",
+                          !available && "cursor-not-allowed opacity-50",
+                        )}
+                      >
+                        {PILL_LABEL[value]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-            <label className="relative inline-flex h-8 items-center gap-1 rounded-full border border-hairline px-3 text-sm text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
-              {TOPIC_LABEL[topic]}
-              <ChevronDown size={14} aria-hidden="true" />
-              <select
-                name="topic"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                aria-label="Topic"
-                className="absolute inset-0 h-full w-full cursor-pointer text-[16px] opacity-0"
-              >
-                {TOPICS.map((t) => (
-                  <option key={t} value={t}>
-                    {TOPIC_LABEL[t]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+              <div>
+                <p className="mb-1.5 text-xs font-medium text-muted">Topic</p>
+                <div role="radiogroup" aria-label="Topic" className="flex flex-wrap gap-1.5">
+                  {TOPICS.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      role="radio"
+                      aria-checked={topic === t}
+                      onClick={() => setTopic(t)}
+                      className={cn(
+                        "h-8 rounded-full border px-3 text-sm transition-colors",
+                        topic === t
+                          ? "border-accent bg-accent text-accent-contrast"
+                          : "border-hairline bg-surface text-muted hover:bg-accent-tint",
+                      )}
+                    >
+                      {TOPIC_LABEL[t]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {openCount > 0 ? (
+                <p className="text-xs text-muted">
+                  {openCount} of {openLimit} open conversations
+                </p>
+              ) : null}
+            </div>
+          ) : null
         }
       />
       <FormError message={state?.error} />
-      {openCount > 0 ? (
-        <p className="px-1 text-xs text-muted">
-          {openCount} of {openLimit} open conversations
-        </p>
-      ) : null}
     </form>
   );
 

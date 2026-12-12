@@ -141,21 +141,21 @@ export default async function InboxPage({
         ) : null}
 
         {rows.length > 0 ? (
-          <ul className="divide-y divide-hairline rounded-2xl border border-hairline bg-surface">
+          <ul className="divide-y divide-hairline rounded-md border border-hairline bg-surface">
             {rows.map((r) => (
               <li key={r.id} className="flex items-center gap-2 py-2 pl-4 pr-2.5">
                 <Link href={`/rep/inbox/${r.id}`} className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="flex min-w-0 items-baseline gap-1.5">
-                      <span className="truncate font-medium">{r.student_name}</span>
-                      <span className="shrink-0 text-xs text-muted">
+                      <span className="truncate text-sm text-muted">{r.student_name}</span>
+                      <span className="shrink-0 text-xs text-muted/80">
                         {r.dept_code} {r.level}
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-muted">{formatShort(r.last_at)}</span>
                   </span>
                   <span className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm text-muted">{r.last_body}</span>
+                    <span className="truncate font-semibold text-ink">{r.last_body}</span>
                     {r.unanswered > 0 ? (
                       <span
                         aria-label={`${r.unanswered} unanswered ${r.unanswered === 1 ? "message" : "messages"}`}

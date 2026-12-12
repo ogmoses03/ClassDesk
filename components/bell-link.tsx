@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Bell } from "lucide-react";
 
-export function BellLink({ unread }: { unread: number }) {
+export function BellLink({ unread, href = "/dashboard/notifications" }: { unread: number; href?: string }) {
   return (
     <Link
-      href="/dashboard/notifications"
+      href={href}
       aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
       className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface transition-colors hover:bg-accent-tint"
     >

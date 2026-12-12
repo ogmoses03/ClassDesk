@@ -30,12 +30,15 @@ export function ComposerBox({
   rows = 1,
   maxLength = 2000,
   top,
+  leading,
 }: {
   name?: string;
   placeholder?: string;
   rows?: number;
   maxLength?: number;
   top?: React.ReactNode;
+  // When given, this replaces the emoji button (used for the "send to" control in the student chat).
+  leading?: React.ReactNode;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -54,7 +57,7 @@ export function ComposerBox({
   return (
     <div className="rounded-3xl border border-hairline bg-surface focus-within:border-accent">
       {top}
-      {emojiOpen ? (
+      {!leading && emojiOpen ? (
         <div role="group" aria-label="Emoji" className="flex flex-wrap gap-1 px-3 pt-3">
           {EMOJI.map((emoji) => (
             <button
@@ -69,15 +72,17 @@ export function ComposerBox({
         </div>
       ) : null}
       <div className="flex items-end gap-1 p-2">
-        <button
-          type="button"
-          aria-label="Add an emoji"
-          aria-expanded={emojiOpen}
-          onClick={() => setEmojiOpen((o) => !o)}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-accent-tint"
-        >
-          <Smile size={22} aria-hidden="true" />
-        </button>
+        {leading ?? (
+          <button
+            type="button"
+            aria-label="Add an emoji"
+            aria-expanded={emojiOpen}
+            onClick={() => setEmojiOpen((o) => !o)}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-accent-tint"
+          >
+            <Smile size={22} aria-hidden="true" />
+          </button>
+        )}
         <textarea
           ref={ref}
           name={name}

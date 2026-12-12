@@ -61,7 +61,7 @@ export default async function RepLayout({ children }: { children: React.ReactNod
                 {roleLine.part ? <span className="shrink-0">{roleLine.part}</span> : null}
               </p>
             </div>
-            <BellLink unread={unread} />
+            <BellLink unread={unread} href="/rep/notifications" />
             <WorkspaceSwitch links={links} />
           </div>
         </header>

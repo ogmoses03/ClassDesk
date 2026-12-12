@@ -3,21 +3,10 @@
 import { useEffect, useState } from "react";
 import { Check, Share } from "lucide-react";
 import type { InstallPromptEvent } from "@/components/pwa-boot";
+import { isIos, isStandalone } from "@/lib/pwa-detect";
 import { Button } from "@/components/ui/button";
 
 type Mode = "checking" | "installed" | "prompt" | "ios" | "other";
-
-function isStandalone() {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
-
-function isIos() {
-  const ua = navigator.userAgent;
-  return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-}
 
 // An invitation to put ClassDesk on the home screen, with the right steps for the phone in hand.
 export function InstallApp() {

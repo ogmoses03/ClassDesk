@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 import type { RepRow } from "@/lib/types";
 import { Wordmark } from "@/components/wordmark";
+import { BellLink } from "@/components/bell-link";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { ReadOnVisit } from "@/components/read-on-visit";
 import { RepsStatus, type RepSummary } from "@/components/reps-status";
@@ -80,6 +81,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <RepsStatus reps={repSummaries} askHref={isRep ? undefined : "/dashboard/ask"} />
               </div>
             </div>
+            <BellLink unread={unread} />
             <WorkspaceSwitch links={links} />
           </div>
         </header>

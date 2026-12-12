@@ -12,7 +12,7 @@
  *    who uses the same phone.
  */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `classdesk-static-${VERSION}`;
 const PAGE_CACHE = `classdesk-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";

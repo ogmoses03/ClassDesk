@@ -132,7 +132,11 @@ export default async function HomePage() {
       <section className={cn(HERO_BG, "text-[#faf8f3]")}>
         <div className="mx-auto max-w-5xl px-5 pb-16 pt-5 md:pb-24">
           <nav aria-label="Main" className="flex items-center justify-between">
-            <span className="font-serif text-2xl font-semibold tracking-tight">ClassDesk</span>
+            <span className="inline-flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-mark.png" alt="" width={36} height={36} className="size-9 rounded-xl" />
+              <span className="font-serif text-2xl font-semibold tracking-tight">ClassDesk</span>
+            </span>
             <div className="flex items-center gap-1">
               <Link href="/login" className="rounded-md px-3 py-2 text-sm font-medium hover:bg-white/10">
                 Log in
