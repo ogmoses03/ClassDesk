@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 import { formatWhen } from "@/lib/format";
 import { CopyButton } from "@/components/copy-button";
+import { DeleteAccount } from "@/components/delete-account";
 import { InstallApp } from "@/components/install-app";
 import { LogoutForm } from "@/components/logout-form";
 import { PhoneForm } from "@/components/phone-form";
@@ -161,6 +162,13 @@ export default async function ProfilePage() {
       </section>
 
       <LogoutForm />
+
+      <section>
+        <h2 className="text-lg font-semibold">Delete account</h2>
+        <div className="mt-3">
+          <DeleteAccount />
+        </div>
+      </section>
     </div>
   );
 }

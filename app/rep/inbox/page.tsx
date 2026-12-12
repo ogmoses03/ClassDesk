@@ -4,9 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getRepContext } from "@/lib/rep";
 import type { InquiryStatus } from "@/lib/types";
 import { RECIPIENT_LABEL, RECIPIENTS, TOPICS, TOPIC_LABEL, type Recipient } from "@/lib/labels";
-import { formatWhen } from "@/lib/format";
-import { StatusBadge } from "@/components/status-badge";
+import { formatShort } from "@/lib/format";
 import { CloseMenu } from "@/components/close-menu";
+import { TopicFilter } from "@/components/topic-filter";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Inbox" };
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Inbox" };
 interface Row {
   id: string;
   student_name: string;
-  department: string;
+  dept_code: string;
   level: number;
   topic: string;
   status: InquiryStatus;
@@ -65,18 +65,31 @@ export default async function InboxPage({
   };
   const here = hrefFor(roleKey ?? "", statusKey, topicKey);
 
+  const topicOptions = ["all", ...TOPICS].map((t) => ({
+    value: t,
+    label: t === "all" ? "All topics" : TOPIC_LABEL[t],
+    href: hrefFor(roleKey ?? "", statusKey, t),
+  }));
+
   const chip = (active: boolean) =>
     cn(
-      "inline-flex h-10 items-center whitespace-nowrap rounded-full border px-4 text-sm",
-      active ? "border-accent bg-accent-tint font-medium text-accent" : "border-hairline text-muted hover:bg-accent-tint",
+      "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-sm transition-colors",
+      active
+        ? "border-accent bg-accent text-accent-contrast"
+        : "border-hairline bg-surface text-muted hover:bg-accent-tint",
     );
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Inbox</h1>
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Inbox</h1>
+        {roleKey && myRoles.length === 1 ? (
+          <p className="truncate text-sm text-muted">As {RECIPIENT_LABEL[roleKey]}</p>
+        ) : null}
+      </div>
 
       {myRoles.length > 1 ? (
-        <nav aria-label="Choose inbox" className="-mx-4 mt-4 overflow-x-auto px-4">
+        <nav aria-label="Choose inbox" className="-mx-4 mt-3 overflow-x-auto px-4">
           <ul className="flex gap-2 pb-1">
             {myRoles.map((r) => (
               <li key={r}>
@@ -87,12 +100,10 @@ export default async function InboxPage({
             ))}
           </ul>
         </nav>
-      ) : roleKey ? (
-        <p className="mt-1 text-sm text-muted">Messages sent to you as {RECIPIENT_LABEL[roleKey]}.</p>
       ) : null}
 
-      <nav aria-label="Filter by status" className="-mx-4 mt-4 overflow-x-auto px-4">
-        <ul className="flex gap-2 pb-1">
+      <nav aria-label="Filter by status" className="-mx-4 mt-3 overflow-x-auto px-4">
+        <ul className="flex items-center gap-2 pb-1">
           {STATUSES.map((s) => (
             <li key={s.key}>
               <Link
@@ -104,27 +115,15 @@ export default async function InboxPage({
               </Link>
             </li>
           ))}
-        </ul>
-      </nav>
-      <nav aria-label="Filter by topic" className="-mx-4 mt-2 overflow-x-auto px-4">
-        <ul className="flex gap-2 pb-1">
-          {["all", ...TOPICS].map((t) => (
-            <li key={t}>
-              <Link
-                href={hrefFor(roleKey ?? "", statusKey, t)}
-                className={chip(topicKey === t)}
-                aria-current={topicKey === t ? "true" : undefined}
-              >
-                {t === "all" ? "All topics" : TOPIC_LABEL[t]}
-              </Link>
-            </li>
-          ))}
+          <li>
+            <TopicFilter current={topicKey} options={topicOptions} />
+          </li>
         </ul>
       </nav>
 
-      <div className="mt-5">
+      <div className="mt-3">
         {actionError ? (
-          <p role="alert" className="mb-4 rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
+          <p role="alert" className="mb-3 rounded-xl border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
             {actionError}
           </p>
         ) : null}
@@ -135,53 +134,41 @@ export default async function InboxPage({
         ) : null}
 
         {!error && rows.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-hairline p-8 text-center">
+          <div className="rounded-2xl border border-dashed border-hairline p-8 text-center">
             <p className="font-serif text-lg font-semibold">{statusKey === "pending" ? "Nothing waiting" : "Nothing here"}</p>
             <p className="mt-1 text-muted">Messages sent to you will appear here.</p>
           </div>
         ) : null}
 
         {rows.length > 0 ? (
-          <ul className="space-y-3">
+          <ul className="divide-y divide-hairline rounded-2xl border border-hairline bg-surface">
             {rows.map((r) => (
-              <li
-                key={r.id}
-                className="rounded-2xl border border-hairline bg-surface p-4 transition-shadow hover:shadow-[0_12px_30px_-18px_rgba(20,22,28,0.3)]"
-              >
-                <Link href={`/rep/inbox/${r.id}`} className="block">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="truncate font-serif text-lg font-semibold">{r.student_name}</p>
-                    <span className="shrink-0 pt-1 text-xs text-muted">{formatWhen(r.last_at)}</span>
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <span className="rounded-full bg-paper px-2.5 py-0.5 text-xs text-muted">
-                      {r.department}, Part {r.level}
+              <li key={r.id} className="flex items-center gap-2 py-2 pl-4 pr-2.5">
+                <Link href={`/rep/inbox/${r.id}`} className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="flex min-w-0 items-baseline gap-1.5">
+                      <span className="truncate font-medium">{r.student_name}</span>
+                      <span className="shrink-0 text-xs text-muted">
+                        {r.dept_code} {r.level}
+                      </span>
                     </span>
-                    <span className="rounded-full bg-accent-tint px-2.5 py-0.5 text-xs font-medium text-accent">
-                      {TOPIC_LABEL[r.topic] ?? r.topic}
-                    </span>
-                  </div>
-                  <p className="mt-3 line-clamp-2 text-ink">{r.last_body}</p>
-                </Link>
-
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-3">
-                  {r.unanswered > 0 ? (
-                    <span className="inline-flex items-center gap-2 text-sm text-muted">
+                    <span className="shrink-0 text-xs text-muted">{formatShort(r.last_at)}</span>
+                  </span>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm text-muted">{r.last_body}</span>
+                    {r.unanswered > 0 ? (
                       <span
-                        aria-hidden="true"
-                        className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-accent-contrast"
+                        aria-label={`${r.unanswered} unanswered ${r.unanswered === 1 ? "message" : "messages"}`}
+                        className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-accent-contrast"
                       >
                         {r.unanswered}
                       </span>
-                      <span>
-                        {r.unanswered === 1 ? "unanswered message" : "unanswered messages"}
-                      </span>
-                    </span>
-                  ) : (
-                    <StatusBadge status={r.status} />
-                  )}
-                  {r.status !== "resolved" ? <CloseMenu inquiryId={r.id} back={here} /> : null}
-                </div>
+                    ) : (
+                      <span className="shrink-0 text-xs text-muted">{r.status === "resolved" ? "Resolved" : "Answered"}</span>
+                    )}
+                  </span>
+                </Link>
+                {r.status !== "resolved" ? <CloseMenu inquiryId={r.id} back={here} /> : null}
               </li>
             ))}
           </ul>

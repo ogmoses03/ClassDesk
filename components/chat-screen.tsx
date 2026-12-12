@@ -32,7 +32,7 @@ export function ChatScreen({
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-paper md:left-[232px]">
-      <div className="shrink-0 border-b border-hairline bg-paper px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+      <div className="shrink-0 bg-paper px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <div className="mx-auto w-full max-w-2xl">{header}</div>
       </div>
 
@@ -50,7 +50,7 @@ export function ChatScreen({
         </div>
       </div>
 
-      <div className="max-h-[55dvh] shrink-0 overflow-y-auto border-t border-hairline bg-paper px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3">
+      <div className="max-h-[55dvh] shrink-0 overflow-y-auto bg-paper px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2">
         <div className="mx-auto w-full max-w-2xl">{footer}</div>
       </div>
     </div>

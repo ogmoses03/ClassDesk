@@ -45,7 +45,7 @@ export function RepsStatus({ reps, askHref }: { reps: RepSummary[]; askHref?: st
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-8 items-center gap-2 rounded-full border border-hairline bg-surface pl-3 pr-2.5 text-sm font-medium transition-colors hover:bg-accent-tint"
+        className="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full border border-hairline bg-surface pl-3 pr-2.5 text-sm font-medium transition-colors hover:bg-accent-tint"
       >
         {reps.length > 0 ? (
           <span aria-hidden="true" className="flex -space-x-1">

@@ -34,14 +34,14 @@ export function ChatMenu({ children, label = "More options" }: { children: React
         aria-expanded={open}
         aria-label={label}
         onClick={() => setOpen((o) => !o)}
-        className="flex size-10 items-center justify-center rounded-full hover:bg-accent-tint"
+        className="flex size-11 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-[0_12px_24px_-12px_rgba(31,58,110,0.7)] transition-transform active:scale-95"
       >
         <MoreVertical size={20} aria-hidden="true" />
       </button>
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-11 z-40 w-64 space-y-1 rounded-xl border border-hairline bg-surface p-2"
+          className="absolute right-0 top-12 z-40 w-64 space-y-1 rounded-2xl border border-hairline bg-surface p-2 shadow-[0_18px_40px_-18px_rgba(20,22,28,0.35)]"
         >
           {children}
         </div>
@@ -52,4 +52,4 @@ export function ChatMenu({ children, label = "More options" }: { children: React
 
 // A row inside the menu. Use as the className of a link or button.
 export const menuItemClass =
-  "block w-full rounded-lg px-3 py-2 text-left text-sm text-ink hover:bg-accent-tint";
+  "block w-full rounded-xl px-3 py-2.5 text-left text-sm text-ink transition-colors hover:bg-accent-tint";

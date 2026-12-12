@@ -65,3 +65,11 @@ export function deriveSubject(details: string) {
   const firstLine = details.trim().split("\n")[0].replace(/\s+/g, " ");
   return firstLine.length > 80 ? `${firstLine.slice(0, 77).trimEnd()}...` : firstLine;
 }
+
+// "6:45 am" today, "Yesterday", otherwise "11 Dec": short enough for a compact list.
+export function formatShort(iso: string) {
+  const label = dayLabel(iso);
+  if (label === "Today") return formatTime(iso);
+  if (label === "Yesterday") return label;
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(iso));
+}

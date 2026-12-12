@@ -16,7 +16,7 @@ export function BackButton({ fallbackHref, label }: { fallbackHref: string; labe
         if (window.history.length > 1) router.back();
         else router.push(fallbackHref);
       }}
-      className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-accent-tint"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface transition-colors hover:bg-accent-tint"
     >
       <ArrowLeft size={20} aria-hidden="true" />
     </button>

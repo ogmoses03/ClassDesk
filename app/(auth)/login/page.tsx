@@ -13,7 +13,9 @@ const emailAuth = process.env.NEXT_PUBLIC_EMAIL_AUTH === "true";
 
 function LogInForm() {
   const [state, action] = useActionState(logInAction, undefined);
-  const error = useSearchParams().get("error");
+  const params = useSearchParams();
+  const error = params.get("error");
+  const deleted = params.get("deleted") === "1";
 
   const pageError =
     error === "confirm"
@@ -28,6 +30,11 @@ function LogInForm() {
       <p className="mt-2 text-muted">Welcome back. Your class is waiting.</p>
 
       <div className="mt-8 space-y-5">
+        {deleted ? (
+          <p role="status" className="rounded-xl border border-resolved/30 bg-resolved/10 px-3 py-2 text-sm text-resolved">
+            Your account was deleted.
+          </p>
+        ) : null}
         <FormError message={pageError} />
         <form action={signInWithGoogleAction}>
           <GoogleButton label="Continue with Google" />

@@ -28,7 +28,7 @@ export function ThemeToggle() {
     }
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", next === "dark" ? "#0e1118" : "#faf8f3");
+      ?.setAttribute("content", next === "dark" ? "#0e1118" : "#eceef5");
   };
 
   return (

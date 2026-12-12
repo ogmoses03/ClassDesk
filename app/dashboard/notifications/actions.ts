@@ -28,3 +28,27 @@ export async function openNotificationAction(formData: FormData): Promise<void> 
   const link = (data as { link_path: string | null } | null)?.link_path ?? "";
   redirect(link.startsWith("/") && !link.startsWith("//") ? link : "/dashboard/notifications");
 }
+
+function pathMatches(pathname: string, link: string) {
+  if (pathname === link) return true;
+  // Broad links like "/dashboard" only count when you are on exactly that page.
+  if (link === "/dashboard" || link === "/rep" || link === "/") return false;
+  return pathname.startsWith(`${link}/`);
+}
+
+// When you open the screen a notification points to, it has been attended to, so it stops counting.
+export async function clearForPathAction(pathname: string): Promise<void> {
+  if (!pathname.startsWith("/") || pathname.startsWith("//") || pathname === "/dashboard/notifications") return;
+
+  const supabase = await createClient();
+  const { data } = await supabase.from("notifications").select("id, link_path").eq("is_read", false);
+  const ids = ((data ?? []) as { id: string; link_path: string | null }[])
+    .filter((n) => n.link_path && pathMatches(pathname, n.link_path))
+    .map((n) => n.id);
+  if (ids.length === 0) return;
+
+  await supabase.from("notifications").update({ is_read: true }).in("id", ids);
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/rep", "layout");
+  revalidatePath("/admin", "layout");
+}

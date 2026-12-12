@@ -45,13 +45,13 @@ export default async function RepChatPage({ params }: { params: Promise<{ classI
   const name = others.map((p) => p.full_name).join(", ") || "No one else here yet";
   const subtitle = iAmFacultyRep && cls ? `${cls.departments.name}, Part ${cls.level}` : "Faculty Rep";
 
-  const rows = (messagesResult.data ?? []) as { id: string; author_id: string; body: string; created_at: string }[];
+  const rows = (messagesResult.data ?? []) as { id: string; author_id: string | null; body: string; created_at: string }[];
   const messages: ChatMessage[] = rows.map((m) => ({
     id: m.id,
-    mine: m.author_id === user?.id,
+    mine: m.author_id !== null && m.author_id === user?.id,
     body: m.body,
     created_at: m.created_at,
-    sender: names.get(m.author_id) ?? "Rep",
+    sender: m.author_id ? (names.get(m.author_id) ?? "Rep") : "Former rep",
   }));
 
   const header = <ChatHeader backHref="/rep/team" backLabel="Go back" name={name} subtitle={subtitle} />;

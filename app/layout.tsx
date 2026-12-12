@@ -27,7 +27,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#faf8f3",
+  themeColor: "#eceef5",
 };
 
 // Light is the default. This runs before the page paints, so a student who chose dark mode never sees a white flash.

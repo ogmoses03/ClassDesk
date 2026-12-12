@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Updates", short_name: "Updates", url: "/dashboard" },
       { name: "FAQs", short_name: "FAQs", url: "/dashboard/faqs" },
     ],
-    background_color: "#faf8f3",
+    background_color: "#eceef5",
     theme_color: "#1f3a6e",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

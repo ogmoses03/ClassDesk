@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
-import { Bell } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
 import type { RepRow } from "@/lib/types";
 import { Wordmark } from "@/components/wordmark";
 import { DashboardNav } from "@/components/dashboard-nav";
+import { ReadOnVisit } from "@/components/read-on-visit";
 import { RepsStatus, type RepSummary } from "@/components/reps-status";
+import { WorkspaceSwitch, type WorkspaceLink } from "@/components/workspace-switch";
 
 const STATUS_ROLES = [
   { role: "class_rep", label: "Class Rep" },
@@ -51,67 +51,44 @@ export default async function DashboardLayout({ children }: { children: React.Re
       note: mode === "quiet" ? pick.auto_reply : null,
     };
   }).filter((x): x is RepSummary => x !== null);
+
   const unread = unreadResult.count ?? 0;
   const isRep = (repRoleResult.count ?? 0) > 0;
   const isAdmin = (adminResult.count ?? 0) > 0;
 
-  const contextLabel = `${profile.classes.departments.name}, Part ${profile.classes.level}`;
+  const links: WorkspaceLink[] = [];
+  if (isRep) links.push({ key: "rep", href: "/rep/inbox", label: "Rep workspace", hint: "Your inbox and tools" });
+  if (isAdmin) links.push({ key: "admin", href: "/admin", label: "Admin panel", hint: "Requests and students" });
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[232px_1fr]">
-      <aside className="hidden border-r border-hairline p-6 md:block">
+    <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
+      <aside className="hidden p-6 md:block">
         <Wordmark href="/dashboard" />
-        <DashboardNav variant="side" showAsk={!isRep} />
+        <DashboardNav variant="side" showAsk={!isRep} unread={unread} />
       </aside>
 
-      <div className="flex min-h-dvh flex-col pb-24 md:pb-0">
-        <header className="sticky top-0 z-10 border-b border-hairline bg-paper/95 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur">
-          <div className="mx-auto flex w-full max-w-2xl items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate font-serif text-lg font-semibold">{contextLabel}</p>
+      <div className="flex min-h-dvh flex-col pb-32 md:pb-0">
+        <header className="sticky top-0 z-10 bg-paper/80 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur-xl">
+          <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              {/* The part always stays visible; only a very long department name is shortened. */}
+              <p className="flex items-baseline gap-2 font-serif text-lg font-semibold">
+                <span className="truncate">{profile.classes.departments.name}</span>
+                <span className="shrink-0 text-sm font-normal text-muted">Part {profile.classes.level}</span>
+              </p>
               <div className="mt-1.5">
                 <RepsStatus reps={repSummaries} askHref={isRep ? undefined : "/dashboard/ask"} />
               </div>
             </div>
-
-            <div className="ml-auto flex shrink-0 items-center">
-              {isAdmin ? (
-                <Link
-                  href="/admin"
-                  className="rounded-md px-3 py-2 text-sm font-medium text-accent hover:bg-accent-tint"
-                >
-                  Admin
-                </Link>
-              ) : null}
-              {isRep ? (
-                <Link
-                  href="/rep"
-                  className="rounded-md px-3 py-2 text-sm font-medium text-accent hover:bg-accent-tint"
-                >
-                  Rep workspace
-                </Link>
-              ) : null}
-            </div>
-
-            <Link
-              href="/dashboard/notifications"
-              aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-              className="relative flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-accent-tint"
-            >
-              <Bell size={22} aria-hidden="true" />
-              {unread > 0 ? (
-                <span className="absolute right-1.5 top-1.5 flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-semibold text-accent-contrast">
-                  {unread > 9 ? "9+" : unread}
-                </span>
-              ) : null}
-            </Link>
+            <WorkspaceSwitch links={links} />
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">{children}</main>
+        <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-4">{children}</main>
       </div>
 
-      <DashboardNav variant="bottom" showAsk={!isRep} />
+      <DashboardNav variant="bottom" showAsk={!isRep} unread={unread} />
+      <ReadOnVisit hasUnread={unread > 0} />
     </div>
   );
 }

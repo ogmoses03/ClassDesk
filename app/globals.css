@@ -1,18 +1,20 @@
 @import "tailwindcss";
 
 /* ClassDesk design tokens.
-   Paper and ink, one accent (ink blue), colour used only for meaning. */
+   A soft, airy surface: pale blue-grey background, white cards with gentle shadows,
+   one accent (ink blue), colour used only for meaning. */
 :root {
-  --paper: #faf8f3;
+  --paper: #eceef5;
   --surface: #ffffff;
   --ink: #14161c;
-  --ink-muted: #565b6b;
+  --ink-muted: #5a6075;
   --accent: #1f3a6e;
-  --accent-contrast: #faf8f3;
-  --accent-tint: #e8ecf4;
-  --hairline: #e4e0d6;
+  --accent-contrast: #ffffff;
+  --accent-tint: #e2e8f5;
+  --hairline: #dfe3ee;
   --urgent: #8c2f39;
   --resolved: #2f6b4f;
+  --shadow-soft: 0 1px 2px rgba(30, 40, 80, 0.05), 0 10px 26px -16px rgba(30, 40, 80, 0.22);
   color-scheme: light;
 }
 
@@ -27,6 +29,7 @@
     --hairline: #262b38;
     --urgent: #e48c95;
     --resolved: #7fc4a0;
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 26px -16px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
@@ -47,6 +50,13 @@
 
 /* A slightly smaller, more refined type scale. Form fields stay at 16px so iPhones do not zoom in when tapped. */
 @theme {
+  /* Softer, larger corners across the whole app. */
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.375rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2rem;
+
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.5;
   --text-sm: 0.8125rem;
@@ -68,6 +78,12 @@
 }
 
 @layer base {
+  /* Every white card, field and button gets the same gentle lift.
+     :where() keeps this weak, so anything with its own shadow still wins. */
+  :where(.border-hairline.bg-surface) {
+    box-shadow: var(--shadow-soft);
+  }
+
   *,
   ::after,
   ::before {

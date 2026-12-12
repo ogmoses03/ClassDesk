@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Phone } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { BackButton } from "@/components/back-button";
 import { CopyButton } from "@/components/copy-button";
@@ -60,29 +60,31 @@ export function ContactHeader({
       </div>
 
       {open ? (
-        <div id="contact-details" className="mt-3 rounded-xl border border-hairline bg-surface p-4">
+        <div id="contact-details" className="mt-4 space-y-3">
+          {contact?.phone_number ? (
+            <div className="grid grid-cols-2 gap-3">
+              <a
+                href={`tel:${contact.phone_number}`}
+                className="flex flex-col items-center gap-1.5 rounded-2xl border border-hairline bg-surface py-3 text-sm text-muted transition-colors hover:bg-accent-tint"
+              >
+                <Phone size={22} aria-hidden="true" />
+                Call
+              </a>
+              <CopyButton text={contact.phone_number} label="Copy number" variant="tile" />
+            </div>
+          ) : null}
+
           {contact ? (
-            <dl className="divide-y divide-hairline">
-              <div className="flex items-baseline justify-between gap-4 pb-2">
+            <dl className="divide-y divide-hairline rounded-2xl border border-hairline bg-surface">
+              <div className="flex items-baseline justify-between gap-4 px-4 py-3">
                 <dt className="text-sm text-muted">Full name</dt>
                 <dd className="text-right font-medium">{contact.full_name}</dd>
               </div>
-              <div className="flex items-center justify-between gap-4 py-2">
+              <div className="flex items-baseline justify-between gap-4 px-4 py-3">
                 <dt className="text-sm text-muted">Phone number</dt>
-                <dd className="flex items-center gap-2 text-right font-medium">
-                  {contact.phone_number ? (
-                    <>
-                      <a href={`tel:${contact.phone_number}`} className="text-accent underline underline-offset-4">
-                        {contact.phone_number}
-                      </a>
-                      <CopyButton text={contact.phone_number} />
-                    </>
-                  ) : (
-                    <span className="text-muted">Not added yet</span>
-                  )}
-                </dd>
+                <dd className="text-right font-medium">{contact.phone_number ?? "Not added yet"}</dd>
               </div>
-              <div className="flex items-baseline justify-between gap-4 pt-2">
+              <div className="flex items-baseline justify-between gap-4 px-4 py-3">
                 <dt className="text-sm text-muted">Department</dt>
                 <dd className="text-right font-medium">
                   {contact.department}, Part {contact.level}
@@ -90,7 +92,9 @@ export function ContactHeader({
               </div>
             </dl>
           ) : (
-            <p className="text-sm text-muted">Details are not available.</p>
+            <p className="rounded-2xl border border-hairline bg-surface px-4 py-3 text-sm text-muted">
+              Details are not available.
+            </p>
           )}
         </div>
       ) : null}

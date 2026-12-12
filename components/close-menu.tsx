@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Check, ChevronDown, Megaphone } from "lucide-react";
+import { BookOpen, Check, Megaphone } from "lucide-react";
 import { closeInquiryAction } from "@/app/rep/inbox/actions";
 import { cn } from "@/lib/utils";
 
@@ -40,12 +40,14 @@ export function CloseMenu({ inquiryId, back }: { inquiryId: string; back: string
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label="Close this conversation"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-hairline bg-surface px-4 text-sm font-medium transition-colors hover:bg-accent-tint"
+        className={cn(
+          "flex size-10 items-center justify-center rounded-full border border-hairline bg-surface text-resolved transition-colors hover:bg-accent-tint",
+          open && "bg-accent-tint",
+        )}
       >
-        <Check size={16} aria-hidden="true" className="text-resolved" />
-        Close
-        <ChevronDown size={14} aria-hidden="true" className={cn("text-muted transition-transform", open && "rotate-180")} />
+        <Check size={18} aria-hidden="true" />
       </button>
 
       {open ? (
