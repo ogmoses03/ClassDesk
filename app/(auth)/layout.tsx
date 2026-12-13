@@ -4,7 +4,7 @@ import { Wordmark } from "@/components/wordmark";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col px-5 py-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
       <div className="flex items-center gap-2">
         <Link
           href="/"

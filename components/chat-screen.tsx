@@ -98,20 +98,22 @@ export function ChatScreen({
       style={{ height: "100dvh" }}
       className="fixed left-0 right-0 top-0 z-50 flex flex-col bg-paper md:left-[248px]"
     >
-      <div className="shrink-0 bg-paper px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+      <div className="shrink-0 border-b border-hairline bg-surface/90 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] shadow-[0_10px_28px_-18px_rgba(30,40,80,0.45)] backdrop-blur-xl">
         <div className="mx-auto w-full max-w-2xl">{header}</div>
       </div>
 
       <div className="relative min-h-0 flex-1">
         {floating ? (
-          <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center px-4">
-            <div className="pointer-events-auto max-w-full rounded-2xl border border-hairline bg-surface/95 px-4 py-1.5 text-center text-sm text-muted shadow-sm backdrop-blur">
-              {floating}
+          <div className="pointer-events-none absolute inset-x-0 top-2 z-10 px-4">
+            <div className="mx-auto w-full max-w-2xl">
+              <div className="pointer-events-auto relative ml-[3.25rem] w-fit max-w-[calc(100%-3.25rem)] rounded-2xl bg-ink px-3.5 py-2 text-sm text-paper shadow-[0_14px_30px_-12px_rgba(0,0,0,0.5)] before:absolute before:-top-1 before:left-3.5 before:size-3 before:rotate-45 before:rounded-[3px] before:bg-ink before:content-['']">
+                {floating}
+              </div>
             </div>
           </div>
         ) : null}
 
-        <div ref={scroller} className={cn("h-full overflow-y-auto overscroll-contain px-4 pb-4", floating ? "pt-16" : "pt-4")}>
+        <div ref={scroller} className={cn("h-full overflow-y-auto overscroll-contain px-4 pb-4", floating ? "pt-20" : "pt-4")}>
           <div className="mx-auto w-full max-w-2xl">{children}</div>
         </div>
       </div>

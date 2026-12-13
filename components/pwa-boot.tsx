@@ -54,9 +54,9 @@ export function PwaBoot() {
   return (
     <div
       role="status"
-      className="fixed left-1/2 top-[calc(env(safe-area-inset-top)+0.5rem)] z-[60] -translate-x-1/2 rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-paper shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)]"
+      className="fixed right-3 top-[calc(env(safe-area-inset-top)+0.5rem)] z-[60] max-w-[60vw] rounded-2xl bg-ink px-3 py-1.5 text-right text-xs font-medium leading-snug text-paper shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)]"
     >
-      You are offline. Showing what you last opened.
+      Offline. Showing what you last opened.
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronUp } from "lucide-react";
+import { ChevronUp, Moon } from "lucide-react";
 import { submitInquiryAction } from "./actions";
 import { createClient } from "@/lib/supabase/client";
 import type { Faq } from "@/lib/types";
@@ -121,7 +121,13 @@ export function AskRoom({
   );
 
   // Only the note the rep wrote stays on screen while you scroll. The status itself is in the header.
-  const floating = rep && rep.mode === "quiet" && rep.autoReply ? <span className="line-clamp-2">{rep.autoReply}</span> : null;
+  const floating =
+    rep && rep.mode === "quiet" && rep.autoReply ? (
+      <span className="flex items-start gap-2">
+        <Moon size={16} aria-hidden="true" className="mt-0.5 shrink-0 opacity-80" />
+        <span className="line-clamp-3">{rep.autoReply}</span>
+      </span>
+    ) : null;
 
   const footer = blockedMessage ? (
     <p role="status" className="text-center text-sm text-muted">
@@ -133,7 +139,14 @@ export function AskRoom({
       action={action}
       className="space-y-2"
       onInput={(e) => {
-        if (e.target instanceof HTMLTextAreaElement) setText(e.target.value);
+        if (e.target instanceof HTMLTextAreaElement) {
+          setText(e.target.value);
+          setOptionsOpen(false);
+        }
+      }}
+      onFocusCapture={(e) => {
+        // Tapping the message box (which brings up the keyboard) tucks the options away.
+        if (e.target instanceof HTMLTextAreaElement) setOptionsOpen(false);
       }}
     >
       <input type="hidden" name="recipient" value={recipient} />

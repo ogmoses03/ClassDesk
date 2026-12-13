@@ -6,6 +6,7 @@ import { Wordmark } from "@/components/wordmark";
 import { BellLink } from "@/components/bell-link";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { ReadOnVisit } from "@/components/read-on-visit";
+import { SavePages } from "@/components/save-pages";
 import { RepsStatus, type RepSummary } from "@/components/reps-status";
 import { WorkspaceSwitch, type WorkspaceLink } from "@/components/workspace-switch";
 
@@ -69,7 +70,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </aside>
 
       <div className="flex min-h-dvh flex-col pb-32 md:pb-0">
-        <header className="sticky top-0 z-10 bg-paper/80 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur-xl">
+        <header className="sticky top-0 z-10 border-b border-hairline bg-surface/85 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] shadow-[0_10px_28px_-18px_rgba(30,40,80,0.45)] backdrop-blur-xl">
           <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               {/* The part always stays visible; only a very long department name is shortened. */}
@@ -91,6 +92,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
       <DashboardNav variant="bottom" showAsk={!isRep} unread={unread} />
       <ReadOnVisit hasUnread={unread > 0} />
+      <SavePages />
     </div>
   );
 }

@@ -130,11 +130,11 @@ export default async function HomePage() {
     <div className="bg-paper text-ink">
       {/* Hero */}
       <section className={cn(HERO_BG, "text-[#faf8f3]")}>
-        <div className="mx-auto max-w-5xl px-5 pb-16 pt-5 md:pb-24">
+        <div className="mx-auto max-w-5xl px-5 pb-16 pt-[calc(env(safe-area-inset-top)+1.25rem)] md:pb-24">
           <nav aria-label="Main" className="flex items-center justify-between">
             <span className="inline-flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-mark.png" alt="" width={36} height={36} className="size-9 rounded-xl" />
+              <img src="/icons/logo-mark.png" alt="" width={36} height={36} className="size-9 rounded-xl" />
               <span className="font-serif text-2xl font-semibold tracking-tight">ClassDesk</span>
             </span>
             <div className="flex items-center gap-1">

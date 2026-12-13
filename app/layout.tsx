@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   description:
     "Official class updates, FAQs and structured questions for students and their class and faculty reps.",
   applicationName: "ClassDesk",
-  appleWebApp: { capable: true, title: "ClassDesk", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "ClassDesk", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#eceef5",
+  themeColor: "#0f1c2b",
 };
 
 // Light is the default. This runs before the page paints, so a student who chose dark mode never sees a white flash.
@@ -42,6 +42,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-dvh">
+        {/* A navy strip behind the phone's status bar, so the app reaches the very top of the screen. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[80] bg-[#0f1c2b]"
+          style={{ height: "env(safe-area-inset-top)" }}
+        />
         <InstallBanner />
         {children}
         <PwaBoot />

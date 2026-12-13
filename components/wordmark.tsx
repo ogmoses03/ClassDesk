@@ -6,7 +6,7 @@ export function Wordmark({ className, href = "/" }: { className?: string; href?:
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2.5 text-ink", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-mark.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-xl" />
+      <img src="/icons/logo-mark.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-xl" />
       <span className="font-serif text-2xl font-semibold tracking-tight">ClassDesk</span>
     </Link>
   );

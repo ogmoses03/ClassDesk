@@ -7,7 +7,7 @@ import { TOPIC_LABEL } from "@/lib/labels";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FaqForm } from "./faq-form";
-import { createFaqAction, moveFaqAction, toggleArchiveAction } from "./actions";
+import { createFaqAction, deleteFaqAction, moveFaqAction, toggleArchiveAction } from "./actions";
 
 export const metadata: Metadata = { title: "FAQ manager" };
 
@@ -113,6 +113,19 @@ export default async function RepFaqsPage() {
                       </Button>
                     </form>
                   </div>
+
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm text-muted">Delete this FAQ</summary>
+                    <form action={deleteFaqAction} className="mt-2 space-y-2">
+                      <input type="hidden" name="id" value={f.id} />
+                      <p className="text-sm text-muted">
+                        Students will no longer see it, and it cannot be brought back. Use Archive to hide it for now instead.
+                      </p>
+                      <Button type="submit" variant="secondary" className="h-10 px-4 text-sm text-urgent">
+                        Yes, delete
+                      </Button>
+                    </form>
+                  </details>
                 </li>
               ))}
             </ul>

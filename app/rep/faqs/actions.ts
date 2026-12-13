@@ -112,3 +112,11 @@ export async function moveFaqAction(formData: FormData): Promise<void> {
   await Promise.all(ids.map((faqId, index) => supabase.from("faqs").update({ sort_order: index }).eq("id", faqId)));
   refresh();
 }
+
+// Permanently removes a FAQ. Archiving hides it instead and can be undone.
+export async function deleteFaqAction(formData: FormData): Promise<void> {
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  await supabase.from("faqs").delete().eq("id", id);
+  refresh();
+}

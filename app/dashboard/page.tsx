@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getHomePath } from "@/lib/home";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Announcement } from "@/lib/types";
@@ -50,6 +53,15 @@ export default async function UpdatesPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "all" } = await searchParams;
+
+  // Reps start in their own workspace. Opening ClassDesk from the home screen, a bookmark or a link
+  // sends them there. Moving to this page from inside the app (the Student view button) still works.
+  const arrivedFrom = (await headers()).get("sec-fetch-site");
+  if (arrivedFrom === "none" || arrivedFrom === "cross-site") {
+    const home = await getHomePath();
+    if (home !== "/dashboard") redirect(home);
+  }
+
   const supabase = await createClient();
 
   // Row-level security already limits this to the student's own class, faculty and university-wide posts.

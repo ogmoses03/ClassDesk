@@ -12,7 +12,7 @@
  *    who uses the same phone.
  */
 
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `classdesk-static-${VERSION}`;
 const PAGE_CACHE = `classdesk-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -30,7 +30,29 @@ async function precacheOfflinePage() {
   const html = await response.text();
   const assets = Array.from(new Set(html.match(/\/_next\/static\/[^"'\s)\\]+\.(?:css|js)/g) || []));
   await Promise.all(assets.map((asset) => cache.add(asset).catch(() => undefined)));
-  await cache.add("/icons/icon-192.png").catch(() => undefined);
+  // The logo and icons are kept too, so the page looks complete without a connection.
+  await Promise.all(
+    ["/icons/logo-mark.png", "/icons/icon-192.png"].map((asset) => cache.add(asset).catch(() => undefined)),
+  );
+}
+
+// Fetches the Updates and FAQs pages in the background (while online) and keeps a copy for offline reading.
+async function savePages(urls) {
+  const cache = await caches.open(PAGE_CACHE);
+  await Promise.all(
+    urls
+      .filter((path) => SAVEABLE_PAGES.includes(path))
+      .map(async (path) => {
+        try {
+          const response = await fetch(path, { credentials: "same-origin" });
+          if (response.ok && response.type === "basic" && !response.redirected) {
+            await cache.put(path, response);
+          }
+        } catch (error) {
+          // Offline right now: keep whatever was saved before.
+        }
+      }),
+  );
 }
 
 self.addEventListener("install", (event) => {
@@ -52,7 +74,9 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data === "CLEAR_SAVED_PAGES") event.waitUntil(caches.delete(PAGE_CACHE));
+  const data = event.data;
+  if (data === "CLEAR_SAVED_PAGES") event.waitUntil(caches.delete(PAGE_CACHE));
+  if (data && data.type === "SAVE_PAGES" && Array.isArray(data.urls)) event.waitUntil(savePages(data.urls));
 });
 
 async function cacheFirst(request) {

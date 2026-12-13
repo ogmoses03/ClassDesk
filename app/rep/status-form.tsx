@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { setStatusAction } from "./actions";
 import { FormError } from "@/components/form-error";
-import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 const OPTIONS = [
@@ -13,11 +13,20 @@ const OPTIONS = [
 ] as const;
 
 export function StatusForm({ currentMode, currentReply }: { currentMode: string; currentReply: string }) {
-  const [state, action] = useActionState(setStatusAction, undefined);
+  const [state, action, pending] = useActionState(setStatusAction, undefined);
   const [mode, setMode] = useState(currentMode);
 
   return (
-    <form action={action} className="space-y-4">
+    <form
+      // Sent by hand rather than as a form action, because React empties a form after an action and that
+      // put the old status back on screen even though the new one was saved.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="space-y-4"
+    >
       <fieldset className="space-y-2">
         <legend className="sr-only">Your availability</legend>
         {OPTIONS.map((o) => (
@@ -59,7 +68,9 @@ export function StatusForm({ currentMode, currentReply }: { currentMode: string;
 
       <FormError message={state?.error} />
       {state?.message ? <p className="text-sm text-resolved">{state.message}</p> : null}
-      <SubmitButton pendingText="Saving">Save status</SubmitButton>
+      <Button type="submit" width="full" disabled={pending}>
+        {pending ? "Saving" : "Save status"}
+      </Button>
     </form>
   );
 }

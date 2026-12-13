@@ -65,25 +65,25 @@ export function InstallBanner() {
       aria-label="Install ClassDesk"
       className="relative z-40 border-b border-hairline bg-surface/90 backdrop-blur-xl"
     >
-      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-3 py-2.5">
+      <div className="mx-auto flex w-full max-w-2xl items-center gap-2.5 px-3 py-2">
         <button
           type="button"
           onClick={dismiss}
           aria-label="Close"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-tint"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent-tint"
         >
-          <X size={16} aria-hidden="true" />
+          <X size={14} aria-hidden="true" />
         </button>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-mark.png" alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl" />
+        <img src="/icons/logo-mark.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg" />
 
         <div className="min-w-0 flex-1">
-          <p className="font-semibold leading-tight">ClassDesk</p>
+          <p className="text-sm font-semibold leading-tight">ClassDesk</p>
           {mode === "prompt" ? (
-            <p className="truncate text-sm text-muted">Install the app for quicker access</p>
+            <p className="text-xs leading-snug text-muted">Install the app for quicker access</p>
           ) : (
-            <p className="flex items-center gap-1 text-sm text-muted">
+            <p className="flex flex-wrap items-center gap-1 text-xs leading-snug text-muted">
               Tap <Share size={14} aria-label="Share" className="shrink-0 text-accent" /> then Add to Home Screen
             </p>
           )}
@@ -93,7 +93,7 @@ export function InstallBanner() {
           <button
             type="button"
             onClick={install}
-            className="h-9 shrink-0 rounded-full bg-accent px-5 text-sm font-semibold text-accent-contrast shadow-[0_10px_20px_-10px_rgba(31,58,110,0.7)] transition-transform active:scale-95"
+            className="h-8 shrink-0 rounded-full bg-accent px-4 text-sm font-semibold text-accent-contrast shadow-[0_8px_16px_-8px_rgba(31,58,110,0.7)] transition-transform active:scale-95"
           >
             Install
           </button>

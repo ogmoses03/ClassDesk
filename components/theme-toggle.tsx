@@ -26,9 +26,6 @@ export function ThemeToggle() {
     } catch {
       // Private browsing can block storage. The choice then lasts until the page closes.
     }
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", next === "dark" ? "#0e1118" : "#eceef5");
   };
 
   return (
