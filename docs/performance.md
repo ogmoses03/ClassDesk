@@ -12,3 +12,32 @@ Goal: every tap feels instant, like WhatsApp. Rules we follow:
 8. Landing-page numbers are cached for 5 minutes for everyone.
 
 When adding a page: give it a skeleton, fetch independent data with `Promise.all`, and never `await` one query after another unless the second needs the first.
+
+## Scaling notes (planning for about 2,000 users)
+- Database load is modest: even if most of a 2,000-student faculty opens the app within minutes of an urgent notice, that is only a few requests per second. The shared page-frame call (`app_shell`) and the feed queries are index-backed.
+- Notices and FAQs are fetched with an explicit "my class / my faculty / university-wide" filter (row-level security still decides what is visible). Partial indexes back the university-wide path. Keep this pattern for any new list: tell the database where to look, never rely on row-level security alone to narrow a big table.
+- Private data cannot be shared between users from a cache, so speed comes from: fewer trips, a nearby server, client-side reuse and instant skeletons.
+- Supabase Realtime limits (free plan): 200 concurrent connections, 100 messages/second. Pro: 500 connections. Do not connect every student all the time. Connect only inside a chat room or the rep inbox, and refresh other screens when the app returns to the foreground.
+- Free-plan risks before launch: the project pauses after inactivity and has no point-in-time backups. Consider Pro ($25/month) before 2,000 users arrive.
+- To measure real speed, enable Vercel Speed Insights and watch p75 time-to-first-byte per page.
+
+## Timed status
+`rep_status.until_at` stores when busy / quiet hours end. `get_my_reps()` reports "Active" automatically once it has passed (worked out at read time, so no scheduled job and no lag). Alerts (`notify_inquiry_staff`, `send_rep_message`) follow the same rule.
+
+## Live updates (built for the Supabase free plan)
+**How it works.** Database triggers (migration 013) call `live_signal()` when a question gets a new message or changes status, or a rep-chat message is posted. The signal goes to the people involved (never the sender) on a private channel `user:<their id>` and contains only "something changed". The open screen (`components/live-sync.tsx`) then refreshes itself the normal, access-checked way. No message text ever travels over the live channel.
+
+**Free-plan limits and how we stay under them** (Supabase Realtime, free: 200 concurrent connections, 100 messages/second, 100 channel joins/second):
+- A connection exists only while the person is inside a chat or the rep inbox AND the screen is on. It is released 20 s after the screen goes off, and when they leave the chat.
+- Realistic peak is tens, not hundreds, of connections. If the 200 limit is ever reached, the extra people's chats refresh every 12 s instead (still works, just not instant).
+- Only chat and inquiry events are signalled. Bulk events (for example nightly promotion) are deliberately NOT signalled, because thousands at once would exceed 100 messages/second.
+- Everything else (Updates, FAQs, Alerts, rep status) refreshes when you return to the app after more than 15 s away, or when the network returns.
+
+**Security.** `realtime.messages` allows each person to receive only their own `user:<id>` topic. There is no insert policy, so phones cannot broadcast. Dashboard setting to add: Realtime, Settings, turn OFF "Allow public access" (private channels only).
+
+**Known limits**
+- Live only while the app is open and on screen. Closed or sleeping app: nothing arrives until you open it (that is what push notifications are for).
+- Needs WebSockets: fine on current iPhone Safari (iOS 15+), Chrome, Samsung Internet and installed home-screen apps. On bad networks it reconnects by itself and catches up.
+- No typing indicators or "seen" ticks (presence is capped at 20 messages/second on the free plan).
+- Supabase creates today's message partition the first time someone connects. Before the first-ever connection, signals are silently skipped (saving a message is never affected).
+- A hostile student could open many connections to fill the 200 limit. Effect: other chats fall back to 12-second refresh, nothing breaks.

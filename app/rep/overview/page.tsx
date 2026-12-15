@@ -19,7 +19,7 @@ export default async function RepOverviewPage() {
   const classIds = classAssignments.map((a) => a.class_id as string);
 
   const [statusRes, pendingRes, resolvedRes, pinnedRes, codesRes] = await Promise.all([
-    supabase.from("rep_status").select("mode, auto_reply").eq("user_id", user!.id).maybeSingle(),
+    supabase.from("rep_status").select("mode, auto_reply, until_at").eq("user_id", user!.id).maybeSingle(),
     supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase
       .from("inquiries")
@@ -32,8 +32,12 @@ export default async function RepOverviewPage() {
       : Promise.resolve({ data: [] as { class_id: string; code: string }[] }),
   ]);
 
-  const mode = (statusRes.data as { mode: string } | null)?.mode ?? "active";
-  const autoReply = (statusRes.data as { auto_reply: string | null } | null)?.auto_reply ?? "";
+  const saved = statusRes.data as { mode: string; auto_reply: string | null; until_at: string | null } | null;
+  // If the chosen time has passed, you are Active again.
+  const ended = Boolean(saved?.until_at && new Date(saved.until_at).getTime() <= Date.now());
+  const mode = ended ? "active" : (saved?.mode ?? "active");
+  const autoReply = ended ? "" : (saved?.auto_reply ?? "");
+  const until = ended ? null : (saved?.until_at ?? null);
   const codes = new Map(((codesRes.data ?? []) as { class_id: string; code: string }[]).map((c) => [c.class_id, c.code]));
 
   const tiles = [
@@ -66,7 +70,7 @@ export default async function RepOverviewPage() {
         <h2 className="text-xl font-semibold">Your status</h2>
         <p className="mt-1 text-sm text-muted">Students see this at the top of their screen.</p>
         <div className="mt-4">
-          <StatusForm currentMode={mode} currentReply={autoReply} />
+          <StatusForm currentMode={mode} currentReply={autoReply} currentUntil={until} />
         </div>
       </section>
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getHomePath } from "@/lib/home";
+import { getShell } from "@/lib/shell";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Announcement } from "@/lib/types";
@@ -64,12 +65,19 @@ export default async function UpdatesPage({
   }
 
   const supabase = await createClient();
+  const { classId, facultyId } = await getShell();
 
-  // Row-level security already limits this to the student's own class, faculty and university-wide posts.
+  // Row-level security decides what you may see. The filter below only tells the database where to look
+  // (your class, your faculty, university-wide), so it never has to go through other classes' notices.
   let query = supabase
     .from("announcements")
     .select(
       "id, title, body, category, is_urgent, is_pinned, author_id, author_name, author_role, scope_type, created_at, edited_at, edited_by, edited_by_name, edited_by_role",
+    )
+    .or(
+      [classId && `class_id.eq.${classId}`, facultyId && `faculty_id.eq.${facultyId}`, "scope_type.eq.university"]
+        .filter(Boolean)
+        .join(","),
     )
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })

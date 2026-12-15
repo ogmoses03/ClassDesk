@@ -5,6 +5,8 @@ import { setStatusAction } from "./actions";
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { formatUntil } from "@/lib/format";
 
 const OPTIONS = [
   { value: "active", label: "Active", hint: "Students see you are available." },
@@ -12,9 +14,28 @@ const OPTIONS = [
   { value: "quiet", label: "Quiet hours", hint: "Students can still ask and see your note. You get no alerts." },
 ] as const;
 
-export function StatusForm({ currentMode, currentReply }: { currentMode: string; currentReply: string }) {
+const DURATIONS = [
+  { value: "none", label: "Until I change it" },
+  { value: "30", label: "For 30 minutes" },
+  { value: "60", label: "For 1 hour" },
+  { value: "120", label: "For 2 hours" },
+  { value: "240", label: "For 4 hours" },
+  { value: "next7", label: "Until 7:00 am" },
+  { value: "custom", label: "Pick a time" },
+] as const;
+
+export function StatusForm({
+  currentMode,
+  currentReply,
+  currentUntil,
+}: {
+  currentMode: string;
+  currentReply: string;
+  currentUntil: string | null;
+}) {
   const [state, action, pending] = useActionState(setStatusAction, undefined);
   const [mode, setMode] = useState(currentMode);
+  const [duration, setDuration] = useState("none");
 
   return (
     <form
@@ -49,6 +70,33 @@ export function StatusForm({ currentMode, currentReply }: { currentMode: string;
           </label>
         ))}
       </fieldset>
+
+      {mode !== "active" ? (
+        <div className="space-y-1.5">
+          <label htmlFor="duration" className="block text-sm font-medium">
+            Switch back to Active
+          </label>
+          <select
+            id="duration"
+            name="duration"
+            value={duration}
+            onChange={(event) => setDuration(event.target.value)}
+            className="h-11 w-full rounded-md border border-hairline bg-surface px-3 text-[16px] text-ink"
+          >
+            {DURATIONS.map((d) => (
+              <option key={d.value} value={d.value}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+          {duration === "custom" ? (
+            <Input type="datetime-local" name="until_custom" required aria-label="Date and time you will be active again" />
+          ) : null}
+          {currentUntil && currentMode !== "active" ? (
+            <p className="text-sm text-muted">Right now: switches back to Active at {formatUntil(currentUntil)}.</p>
+          ) : null}
+        </div>
+      ) : null}
 
       {mode === "quiet" ? (
         <div className="space-y-1.5">

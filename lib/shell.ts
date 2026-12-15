@@ -22,6 +22,8 @@ interface RawShell {
     status: Profile["status"];
     blocked_until: string | null;
     has_phone: boolean;
+    class_id: string;
+    faculty_id: string;
     level: number;
     department: string;
     short_code: string;
@@ -37,6 +39,8 @@ interface RawShell {
 
 export interface Shell {
   profile: Profile | null;
+  classId: string | null;
+  facultyId: string | null;
   reps: RepRow[];
   unread: number;
   inboxUnread: number;
@@ -45,7 +49,7 @@ export interface Shell {
   isAdmin: boolean;
 }
 
-const EMPTY: Shell = { profile: null, reps: [], unread: 0, inboxUnread: 0, unreadLinks: [], assignments: [], isAdmin: false };
+const EMPTY: Shell = { profile: null, classId: null, facultyId: null, reps: [], unread: 0, inboxUnread: 0, unreadLinks: [], assignments: [], isAdmin: false };
 
 // Everything the page frame needs (profile, reps, unread counts, rep roles, admin flag) in ONE database trip.
 // Layouts and pages both call this, and React keeps a single copy per request.
@@ -61,6 +65,8 @@ export const getShell = cache(async (): Promise<Shell> => {
   const raw = data as RawShell;
   const p = raw.profile;
   return {
+    classId: p?.class_id ?? null,
+    facultyId: p?.faculty_id ?? null,
     profile: p
       ? {
           id: p.id,

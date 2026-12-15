@@ -5,6 +5,7 @@ import { getShell } from "@/lib/shell";
 import { Wordmark } from "@/components/wordmark";
 import { BellLink } from "@/components/bell-link";
 import { ReadOnVisit } from "@/components/read-on-visit";
+import { LiveSync } from "@/components/live-sync";
 import { RepNav } from "@/components/rep-nav";
 import { WorkspaceSwitch, type WorkspaceLink } from "@/components/workspace-switch";
 
@@ -59,6 +60,7 @@ export default async function RepLayout({ children }: { children: React.ReactNod
 
       <RepNav variant="bottom" unread={inboxUnread} />
       <ReadOnVisit links={unreadLinks} />
+      <LiveSync userId={user.id} />
     </div>
   );
 }

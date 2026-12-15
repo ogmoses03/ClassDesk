@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getShell } from "@/lib/shell";
 import type { Faq } from "@/lib/types";
 import { TOPICS, TOPIC_LABEL } from "@/lib/labels";
 import { FaqItem } from "@/components/faq-item";
@@ -28,11 +29,17 @@ export default async function FaqsPage({
     failed = Boolean(error);
     faqs = (data ?? []) as Faq[];
   } else {
-    // Row-level security already limits this to the student's class, faculty and university-wide FAQs.
+    // Row-level security decides what you may see; the filter only tells the database where to look.
+    const { classId, facultyId } = await getShell();
     const { data, error } = await supabase
       .from("faqs")
       .select("id, question, answer, topic, scope_type")
       .eq("is_archived", false)
+      .or(
+        [classId && `class_id.eq.${classId}`, facultyId && `faculty_id.eq.${facultyId}`, "scope_type.eq.university"]
+          .filter(Boolean)
+          .join(","),
+      )
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false })
       .limit(100);

@@ -44,7 +44,7 @@ export async function createAnnouncementAction(_prev: FormState, formData: FormD
 
   // A Faculty Rep can post to the whole faculty, or only to the departments they choose.
   const audience = String(formData.get("audience") ?? "all");
-  const departmentIds = formData.getAll("department_ids").map(cleanId).filter(Boolean).slice(0, 50);
+  const departmentIds = formData.getAll("department_ids").map((v) => cleanId(v)).filter(Boolean).slice(0, 50);
   let scopeType: string = scope.scope_type;
   let departments: string[] | null = null;
   if (scope.scope_type === "faculty" && audience === "departments") {

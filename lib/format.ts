@@ -73,3 +73,10 @@ export function formatShort(iso: string) {
   if (label === "Yesterday") return label;
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Lagos" }).format(new Date(iso));
 }
+
+// "3:30 pm" if it is today, otherwise "Wed, 16 Dec, 7:00 am" (Nigerian time).
+export function formatUntil(iso: string) {
+  const label = dayLabel(iso);
+  const time = formatTime(iso);
+  return label === "Today" ? time : `${label}, ${time}`;
+}

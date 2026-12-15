@@ -27,6 +27,8 @@ export interface RepRow {
   scope_type: "class" | "faculty";
   mode: "active" | "busy" | "quiet";
   auto_reply: string | null;
+  // When busy or quiet hours end by themselves (null = until the rep changes it).
+  until_at: string | null;
 }
 
 export interface Announcement {
