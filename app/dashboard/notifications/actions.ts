@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { cleanId, safePath } from "@/lib/safe";
+import { pathMatches } from "@/lib/notification-match";
 
 export async function markAllReadAction() {
   const supabase = await createClient();
@@ -32,13 +33,6 @@ export async function openNotificationAction(formData: FormData): Promise<void> 
   // The link comes from our own database, but only ever follow paths inside the app.
   const link = (data as { link_path: string | null } | null)?.link_path ?? "";
   redirect(safePath(link, "/dashboard/notifications"));
-}
-
-function pathMatches(pathname: string, link: string) {
-  if (pathname === link) return true;
-  // Broad links like "/dashboard" only count when you are on exactly that page.
-  if (link === "/dashboard" || link === "/rep" || link === "/") return false;
-  return pathname.startsWith(`${link}/`);
 }
 
 // When you open the screen a notification points to, it has been attended to, so it stops counting.

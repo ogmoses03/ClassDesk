@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import { InstallBanner } from "@/components/install-banner";
 import { PwaBoot } from "@/components/pwa-boot";
+import { NavigationProgress } from "@/components/navigation-progress";
 import "./globals.css";
 
 const inter = Inter({
@@ -48,6 +50,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           className="pointer-events-none fixed inset-x-0 top-0 z-[80] bg-[#0f1c2b]"
           style={{ height: "env(safe-area-inset-top)" }}
         />
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <InstallBanner />
         {children}
         <PwaBoot />

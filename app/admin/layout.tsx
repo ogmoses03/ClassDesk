@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getShell } from "@/lib/shell";
 import { getAdminContext } from "@/lib/admin";
 import { Wordmark } from "@/components/wordmark";
 import { AdminNav } from "@/components/admin-nav";
@@ -14,15 +14,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Only the Super Admin gets in. Everyone else goes back to the student area.
   if (!isAdmin) redirect("/dashboard");
 
-  const supabase = await createClient();
-  const [unreadResult, repResult] = await Promise.all([
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false),
-    supabase.from("rep_assignments").select("id", { count: "exact", head: true }).eq("status", "approved").eq("user_id", user.id),
-  ]);
-  const unread = unreadResult.count ?? 0;
+  const { unread, assignments, unreadLinks } = await getShell();
 
   const links: WorkspaceLink[] = [{ key: "student", href: "/dashboard", label: "Student view", hint: "Updates and FAQs" }];
-  if ((repResult.count ?? 0) > 0) links.push({ key: "rep", href: "/rep/inbox", label: "Rep workspace", hint: "Your inbox and tools" });
+  if (assignments.length > 0) links.push({ key: "rep", href: "/rep/inbox", label: "Rep workspace", hint: "Your inbox and tools" });
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
@@ -44,7 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </div>
 
       <AdminNav variant="bottom" />
-      <ReadOnVisit hasUnread={unread > 0} />
+      <ReadOnVisit links={unreadLinks} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
@@ -43,9 +44,13 @@ export function NavBar({
   variant: "bottom" | "side";
 }) {
   const pathname = usePathname();
+  // The tab you just tapped lights up straight away, before the new page has arrived.
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => setPending(null), [pathname]);
+  const current = pending ?? pathname;
 
   const isActive = (href: string, exact?: boolean) =>
-    exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
+    exact ? current === href : current === href || current.startsWith(href + "/");
 
   if (variant === "side") {
     const mid = Math.ceil(items.length / 2);
@@ -66,6 +71,7 @@ export function NavBar({
               <li key={href}>
                 <Link
                   href={href}
+                  onClick={() => setPending(href)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-12 items-center gap-3 rounded-2xl px-3.5 text-base transition-colors",
@@ -96,9 +102,10 @@ export function NavBar({
       <li key={href} className="min-w-0 flex-1">
         <Link
           href={href}
+          onClick={() => setPending(href)}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex flex-col items-center gap-1 rounded-2xl py-2 text-xs transition-colors",
+            "flex flex-col items-center gap-1 rounded-2xl py-2 text-xs transition-[color,transform] active:scale-95",
             active ? "font-semibold text-accent" : "text-muted",
           )}
         >
@@ -123,6 +130,7 @@ export function NavBar({
           <li className="flex w-[4.5rem] shrink-0 justify-center">
             <Link
               href={fab.href}
+              onClick={() => setPending(fab.href)}
               aria-label={fab.label}
               className="-mt-7 flex size-14 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-[0_16px_30px_-10px_rgba(31,58,110,0.75)] ring-4 ring-paper transition-transform active:scale-95"
             >

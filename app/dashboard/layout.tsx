@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
+import { getShell } from "@/lib/shell";
 import type { RepRow } from "@/lib/types";
 import { Wordmark } from "@/components/wordmark";
 import { BellLink } from "@/components/bell-link";
@@ -31,15 +31,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!profile || profile.status === "removed") redirect("/onboarding");
   if (!profile.has_phone) redirect("/onboarding/phone");
 
-  const supabase = await createClient();
-  const [repsResult, unreadResult, repRoleResult, adminResult] = await Promise.all([
-    supabase.rpc("get_my_reps"),
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false),
-    supabase.from("rep_assignments").select("id", { count: "exact", head: true }).eq("status", "approved"),
-    supabase.from("user_roles").select("id", { count: "exact", head: true }).eq("role", "super_admin"),
-  ]);
+  // One shared lookup (see lib/shell.ts) gives the reps, unread count and roles in a single database trip.
+  const { reps, unread, assignments, isAdmin, unreadLinks } = await getShell();
 
-  const reps = (repsResult.data ?? []) as RepRow[];
   const repSummaries = STATUS_ROLES.map(({ role, label }): RepSummary | null => {
     const rows = reps.filter((r) => r.rep_role === role);
     const mode = summarize(rows);
@@ -54,9 +48,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     };
   }).filter((x): x is RepSummary => x !== null);
 
-  const unread = unreadResult.count ?? 0;
-  const isRep = (repRoleResult.count ?? 0) > 0;
-  const isAdmin = (adminResult.count ?? 0) > 0;
+  const isRep = assignments.length > 0;
 
   const links: WorkspaceLink[] = [];
   if (isRep) links.push({ key: "rep", href: "/rep/inbox", label: "Rep workspace", hint: "Your inbox and tools" });
@@ -91,8 +83,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </div>
 
       <DashboardNav variant="bottom" showAsk={!isRep} unread={unread} />
-      <ReadOnVisit hasUnread={unread > 0} />
-      <SavePages />
+      <ReadOnVisit links={unreadLinks} />
+      <SavePages instant={!isRep} />
     </div>
   );
 }

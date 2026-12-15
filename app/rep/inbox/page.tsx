@@ -9,6 +9,7 @@ import { CloseMenu } from "@/components/close-menu";
 import { TopicFilter } from "@/components/topic-filter";
 import { cn } from "@/lib/utils";
 import { cleanBanner } from "@/lib/safe";
+import { RefreshIfStale } from "@/components/refresh-if-stale";
 
 export const metadata: Metadata = { title: "Inbox" };
 
@@ -82,6 +83,7 @@ export default async function InboxPage({
 
   return (
     <div>
+      <RefreshIfStale renderedAt={Date.now()} />
       <div className="flex items-baseline justify-between gap-3">
         <h1 className="text-2xl font-semibold">Inbox</h1>
         {roleKey && myRoles.length === 1 ? (

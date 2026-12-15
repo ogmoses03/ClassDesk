@@ -12,7 +12,9 @@
  *    who uses the same phone.
  */
 
-const VERSION = "v4";
+// The page registers this file as /sw.js?v=<release id>, so every release gets fresh caches.
+const VERSION = (new URL(self.location.href).searchParams.get("v") || "dev").slice(0, 40);
+const FRESH_MS = 60 * 60 * 1000; // a saved page is shown instantly for up to an hour, then refreshed in the background
 const STATIC_CACHE = `classdesk-static-${VERSION}`;
 const PAGE_CACHE = `classdesk-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -21,6 +23,48 @@ const OFFLINE_URL = "/offline";
 const SAVEABLE_PAGES = ["/dashboard", "/dashboard/faqs"];
 
 const MAX_STATIC_ENTRIES = 250;
+
+// Remembers when a page was saved, so we know whether it is recent enough to show instantly.
+async function stamp(response) {
+  const headers = new Headers(response.headers);
+  headers.set("x-cd-saved-at", String(Date.now()));
+  return new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers });
+}
+
+function isRecent(response) {
+  return Date.now() - Number(response.headers.get("x-cd-saved-at") || 0) < FRESH_MS;
+}
+
+// Instant opening is only for students. Reps are sent to their inbox by the server when the app opens,
+// so they always go to the server first. The page tells us which one this person is.
+async function setInstant(flag) {
+  const cache = await caches.open(PAGE_CACHE);
+  await cache.put("/__instant", new Response(flag ? "1" : "0"));
+}
+
+async function isInstantOn() {
+  const hit = await caches.match("/__instant", { cacheName: PAGE_CACHE });
+  return !!hit && (await hit.text()) === "1";
+}
+
+// Fetches the newest copy of a page and keeps it for next time. If we were sent to the login page,
+// the session has ended, so every saved page is forgotten.
+async function refreshSaved(path) {
+  try {
+    const response = await fetch(path, { credentials: "same-origin" });
+    if (response.redirected) {
+      await caches.delete(PAGE_CACHE);
+      return;
+    }
+    if (response.ok && response.type === "basic") {
+      const cache = await caches.open(PAGE_CACHE);
+      await cache.put(path, await stamp(response.clone()));
+      await cacheAssetsFor(response.clone());
+    }
+  } catch (error) {
+    // Offline right now: keep what we have.
+  }
+}
 
 // Finds the build files (scripts, styles, fonts) a page needs, in both the <script>/<link> tags
 // and the data Next.js embeds in the page. Query strings are dropped: these files are named by their content.
@@ -113,7 +157,7 @@ async function savePages(urls) {
         try {
           const response = await fetch(path, { credentials: "same-origin" });
           if (response.ok && response.type === "basic" && !response.redirected) {
-            await cache.put(path, response.clone());
+            await cache.put(path, await stamp(response.clone()));
             await cacheAssetsFor(response.clone());
           }
         } catch (error) {
@@ -144,7 +188,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   const data = event.data;
   if (data === "CLEAR_SAVED_PAGES") event.waitUntil(caches.delete(PAGE_CACHE));
-  if (data && data.type === "SAVE_PAGES" && Array.isArray(data.urls)) event.waitUntil(savePages(data.urls));
+  if (data && data.type === "SAVE_PAGES" && Array.isArray(data.urls)) {
+    event.waitUntil(setInstant(data.instant === true).then(() => savePages(data.urls)));
+  }
 });
 
 async function cacheFirst(request) {
@@ -159,12 +205,22 @@ async function cacheFirst(request) {
 async function handleNavigation(event, request, url) {
   const saveable = SAVEABLE_PAGES.includes(url.pathname) && url.search === "";
 
+  // Opening Updates or FAQs: show the saved copy immediately (the screen appears at once, even on slow data)
+  // and fetch the newest one in the background. The page then refreshes itself if the copy was old.
+  if (saveable && (await isInstantOn())) {
+    const saved = await caches.match(url.pathname, { cacheName: PAGE_CACHE });
+    if (saved && isRecent(saved)) {
+      event.waitUntil(refreshSaved(url.pathname));
+      return saved;
+    }
+  }
+
   try {
     const response = await fetch(request);
     // Only keep a normal, signed-in page. Redirects (for example to the login page) are not saved.
     if (saveable && response.ok && response.type === "basic" && !response.redirected) {
       const cache = await caches.open(PAGE_CACHE);
-      await cache.put(url.pathname, response.clone());
+      await cache.put(url.pathname, await stamp(response.clone()));
       // Also keep the scripts and styles this page needs, or it cannot start up offline.
       event.waitUntil(cacheAssetsFor(response.clone()));
     }

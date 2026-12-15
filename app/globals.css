@@ -122,3 +122,11 @@
     outline-offset: 2px;
   }
 }
+
+
+/* The thin "I heard you" line at the top while a screen is loading. */
+@keyframes cd-progress {
+  0% { transform: scaleX(0.04); }
+  40% { transform: scaleX(0.6); }
+  100% { transform: scaleX(0.94); }
+}

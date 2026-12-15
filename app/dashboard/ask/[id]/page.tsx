@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
-import type { InquiryDetail, InquiryMessage, RepRow } from "@/lib/types";
+import { getShell } from "@/lib/shell";
+import type { InquiryDetail, InquiryMessage } from "@/lib/types";
 import { RECIPIENT_LABEL, TOPIC_LABEL } from "@/lib/labels";
 import { formatWhen } from "@/lib/format";
 import { ChatComposer } from "@/components/chat-composer";
@@ -14,6 +15,7 @@ import { ChatThread, type ChatMessage } from "@/components/chat-thread";
 import { Button } from "@/components/ui/button";
 import { followUpAction, resolveInquiryAction } from "./actions";
 import { cleanBanner } from "@/lib/safe";
+import { RefreshIfStale } from "@/components/refresh-if-stale";
 
 export const metadata: Metadata = { title: "Conversation" };
 
@@ -27,27 +29,26 @@ export default async function InquiryPage({
   const { id } = await params;
   const { error: actionError } = await searchParams;
   const { profile } = await getViewer();
+  const { reps } = await getShell();
 
+  // The question and its messages are fetched together (row-level security keeps both private to you).
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("inquiries")
-    .select("id, student_id, recipient, topic, subject, details, status, followup_count, published_faq_id, created_at, resolved_at")
-    .eq("id", id)
-    .maybeSingle();
-
-  const inquiry = data as InquiryDetail | null;
-  if (!inquiry || inquiry.student_id !== profile?.id) notFound();
-
-  const [messageResult, repsResult] = await Promise.all([
+  const [inquiryResult, messageResult] = await Promise.all([
+    supabase
+      .from("inquiries")
+      .select("id, student_id, recipient, topic, subject, details, status, followup_count, published_faq_id, created_at, resolved_at")
+      .eq("id", id)
+      .maybeSingle(),
     supabase
       .from("inquiry_messages")
       .select("id, author_kind, body, created_at")
       .eq("inquiry_id", id)
       .order("created_at", { ascending: true }),
-    supabase.rpc("get_my_reps"),
   ]);
+
+  const inquiry = inquiryResult.data as InquiryDetail | null;
+  if (!inquiry || inquiry.student_id !== profile?.id) notFound();
   const replies = (messageResult.data ?? []) as InquiryMessage[];
-  const reps = (repsResult.data ?? []) as RepRow[];
 
   const repLabel = RECIPIENT_LABEL[inquiry.recipient];
   const wanted = inquiry.recipient === "faculty_rep" ? "faculty_rep" : "class_rep";
@@ -131,6 +132,7 @@ export default async function InquiryPage({
 
   return (
     <ChatScreen header={header} footer={footer} scrollKey={messages.length}>
+      <RefreshIfStale renderedAt={Date.now()} />
       {actionError ? (
         <p role="alert" className="mb-4 rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
           {cleanBanner(actionError)}

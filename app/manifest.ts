@@ -6,7 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "ClassDesk",
     short_name: "ClassDesk",
     description: "Official class updates and structured questions for your class and faculty reps.",
-    start_url: "/",
+    // Opens straight on Updates (reps are sent to their inbox from there) instead of taking a detour through the home page.
+    start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

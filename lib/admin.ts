@@ -1,21 +1,14 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
+import { getShell } from "@/lib/shell";
 
 // Is the signed-in person the platform's Super Admin?
 export const getAdminContext = cache(async () => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return { user: null, isAdmin: false };
-
-  const { count } = await supabase
-    .from("user_roles")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("role", "super_admin");
-
-  return { user, isAdmin: (count ?? 0) > 0 };
+  const { isAdmin } = await getShell();
+  return { user, isAdmin };
 });
 
 // Looks up names for a list of people, since some tables only store ids.

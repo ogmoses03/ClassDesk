@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { getRepContext, ROLE_LABEL } from "@/lib/rep";
 import { getViewer } from "@/lib/viewer";
+import { getShell } from "@/lib/shell";
 import { Wordmark } from "@/components/wordmark";
 import { BellLink } from "@/components/bell-link";
 import { ReadOnVisit } from "@/components/read-on-visit";
@@ -18,19 +18,7 @@ export default async function RepLayout({ children }: { children: React.ReactNod
   const { profile } = await getViewer();
   if (profile && !profile.has_phone) redirect("/onboarding/phone");
 
-  const supabase = await createClient();
-  const [unreadResult, inboxResult, adminResult] = await Promise.all([
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false),
-    supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .eq("is_read", false)
-      .eq("kind", "inquiry"),
-    supabase.from("user_roles").select("id", { count: "exact", head: true }).eq("role", "super_admin"),
-  ]);
-  const unread = unreadResult.count ?? 0;
-  const inboxUnread = inboxResult.count ?? 0;
-  const isAdmin = (adminResult.count ?? 0) > 0;
+  const { unread, inboxUnread, isAdmin, unreadLinks } = await getShell();
 
   const first = assignments[0];
   const roleLine =
@@ -70,7 +58,7 @@ export default async function RepLayout({ children }: { children: React.ReactNod
       </div>
 
       <RepNav variant="bottom" unread={inboxUnread} />
-      <ReadOnVisit hasUnread={unread > 0} />
+      <ReadOnVisit links={unreadLinks} />
     </div>
   );
 }

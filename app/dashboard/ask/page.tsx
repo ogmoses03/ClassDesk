@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
+import { getShell } from "@/lib/shell";
 import type { InquiryDetail, InquiryMessage, RepRow } from "@/lib/types";
 import { RECIPIENT_LABEL, RECIPIENTS, TOPIC_LABEL, type Recipient } from "@/lib/labels";
 import { formatWhen } from "@/lib/format";
@@ -11,6 +12,7 @@ import { ChatThread, type ChatMessage } from "@/components/chat-thread";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AskRoom, type RepInfo } from "./ask-room";
+import { RefreshIfStale } from "@/components/refresh-if-stale";
 
 export const metadata: Metadata = { title: "Ask a rep" };
 
@@ -30,17 +32,13 @@ export default async function AskPage() {
   const { profile } = await getViewer();
   if (!profile) redirect("/onboarding");
 
+  // Reps use their inbox instead, so Ask a rep is not part of their student view.
+  const shell = await getShell();
+  if (shell.assignments.length > 0) redirect("/dashboard");
+
   const supabase = await createClient();
 
-  // Reps use their inbox instead, so Ask a rep is not part of their student view.
-  const { count: repRoles } = await supabase
-    .from("rep_assignments")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", profile.id)
-    .eq("status", "approved");
-  if ((repRoles ?? 0) > 0) redirect("/dashboard");
-
-  const [listResult, openResult, repsResult] = await Promise.all([
+  const [listResult, openResult] = await Promise.all([
     supabase
       .from("inquiries")
       .select("id, student_id, subject, topic, status, recipient, details, followup_count, published_faq_id, created_at, resolved_at")
@@ -52,13 +50,12 @@ export default async function AskPage() {
       .select("id", { count: "exact", head: true })
       .eq("student_id", profile.id)
       .in("status", ["pending", "answered"]),
-    supabase.rpc("get_my_reps"),
   ]);
 
   // Oldest first, like any chat: the newest conversation sits just above the message box.
   const conversations = ((listResult.data ?? []) as InquiryDetail[]).slice().reverse();
   const openCount = openResult.count ?? 0;
-  const allReps = (repsResult.data ?? []) as RepRow[];
+  const allReps = shell.reps;
 
   const reps: Record<Recipient, RepInfo | null> = {
     class_rep: toRepInfo(allReps.filter((r) => r.rep_role === "class_rep")),
@@ -177,13 +174,16 @@ export default async function AskPage() {
   }
 
   return (
-    <AskRoom
-      reps={reps}
-      history={history}
-      historyCounts={historyCounts}
-      blockedMessage={blockedMessage}
-      openCount={openCount}
-      openLimit={OPEN_LIMIT}
-    />
+    <>
+      <RefreshIfStale renderedAt={Date.now()} />
+      <AskRoom
+        reps={reps}
+        history={history}
+        historyCounts={historyCounts}
+        blockedMessage={blockedMessage}
+        openCount={openCount}
+        openLimit={OPEN_LIMIT}
+      />
+    </>
   );
 }

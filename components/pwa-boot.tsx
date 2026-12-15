@@ -20,7 +20,7 @@ export function PwaBoot() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker.register(`/sw.js?v=${process.env.NEXT_PUBLIC_BUILD_ID ?? "1"}`).catch(() => undefined);
     }
 
     const onPrompt = (event: Event) => {

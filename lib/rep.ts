@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
+import { getShell } from "@/lib/shell";
 
 export interface RepAssignment {
   id: string;
@@ -26,19 +27,10 @@ export const ROLE_LABEL: Record<RepAssignment["role"], string> = {
 
 // The signed-in person and their approved rep roles (empty list if they are not a rep).
 export const getRepContext = cache(async () => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return { user: null, assignments: [] as RepAssignment[] };
-
-  const { data } = await supabase
-    .from("rep_assignments")
-    .select("id, role, class_id, faculty_id, classes(level, departments(name, short_code)), faculties(name)")
-    .eq("user_id", user.id)
-    .eq("status", "approved");
-
-  return { user, assignments: (data ?? []) as unknown as RepAssignment[] };
+  const { assignments } = await getShell();
+  return { user, assignments };
 });
 
 // Where this rep is allowed to post: their class(es) and/or their whole faculty.

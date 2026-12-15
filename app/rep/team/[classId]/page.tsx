@@ -7,6 +7,7 @@ import { ChatHeader } from "@/components/chat-header";
 import { ChatScreen } from "@/components/chat-screen";
 import { ChatThread, type ChatMessage } from "@/components/chat-thread";
 import { sendRepMessageAction } from "../actions";
+import { RefreshIfStale } from "@/components/refresh-if-stale";
 
 export const metadata: Metadata = { title: "Rep chat" };
 
@@ -62,6 +63,7 @@ export default async function RepChatPage({ params }: { params: Promise<{ classI
 
   return (
     <ChatScreen header={header} footer={footer} scrollKey={messages.length}>
+      <RefreshIfStale renderedAt={Date.now()} />
       {messages.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted">No messages yet. Say hello.</p>
       ) : (

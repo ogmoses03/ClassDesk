@@ -8,6 +8,7 @@ import type { Announcement } from "@/lib/types";
 import { formatWhen } from "@/lib/format";
 import { NoticeCard } from "@/components/notice-card";
 import { cn } from "@/lib/utils";
+import { RefreshIfStale } from "@/components/refresh-if-stale";
 
 export const metadata: Metadata = { title: "Updates" };
 
@@ -82,6 +83,7 @@ export default async function UpdatesPage({
 
   return (
     <div>
+      <RefreshIfStale renderedAt={Date.now()} />
       <h1 className="text-2xl font-semibold">Updates</h1>
 
       <nav aria-label="Filter updates" className="-mx-4 mt-4 overflow-x-auto px-4">

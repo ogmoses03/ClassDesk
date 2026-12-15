@@ -10,7 +10,8 @@ import {
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth";
+import { getLandingStats } from "@/lib/landing";
 import { getHomePath } from "@/lib/home";
 import { cn } from "@/lib/utils";
 
@@ -108,14 +109,10 @@ const faqs = [
 ];
 
 export default async function HomePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (user) redirect(await getHomePath());
 
-  const { data: statsData } = await supabase.rpc("landing_stats");
-  const stats = (statsData ?? null) as { classes: number; students: number; answered: number; faqs: number } | null;
+  const stats = await getLandingStats();
 
   const tiles = stats
     ? [

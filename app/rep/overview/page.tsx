@@ -7,6 +7,7 @@ import { CopyButton } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
 import { regenerateCodeAction } from "../actions";
 import { StatusForm } from "../status-form";
+import { RefreshIfStale } from "@/components/refresh-if-stale";
 
 export const metadata: Metadata = { title: "Rep overview" };
 
@@ -43,6 +44,7 @@ export default async function RepOverviewPage() {
 
   return (
     <div className="space-y-10">
+      <RefreshIfStale renderedAt={Date.now()} />
       <section>
         <h1 className="text-2xl font-semibold">Overview</h1>
         <ul className="mt-4 grid grid-cols-3 gap-3">

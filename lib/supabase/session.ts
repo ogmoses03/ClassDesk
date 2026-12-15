@@ -29,10 +29,10 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // getUser() asks Supabase to verify the session, so it can be trusted.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() checks the signed login token right here (no trip to Supabase) and renews it when it
+  // has expired. This runs on every request, so it has to be fast.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const path = request.nextUrl.pathname;
   const isProtected = PROTECTED_PREFIXES.some(

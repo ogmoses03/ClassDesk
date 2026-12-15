@@ -31,6 +31,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // A new value on every release. The service worker uses it to throw away old saved pages and files,
+  // so a phone never mixes an old saved page with a new version of the app.
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now()) },
+  experimental: {
+    // Screens you just visited are kept for a short time, so going back to them is instant.
+    // (Saving a notice, a reply and similar actions refresh the affected screens right away.)
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   async headers() {
     return [
       // Production only: the development server needs looser rules to work.
