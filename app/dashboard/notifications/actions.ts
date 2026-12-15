@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { cleanId, safePath } from "@/lib/safe";
 
 export async function markAllReadAction() {
   const supabase = await createClient();
@@ -14,7 +15,7 @@ export async function markAllReadAction() {
 
 // Tapping a notification marks it read, then takes the person to the right screen.
 export async function openNotificationAction(formData: FormData): Promise<void> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
 
   const supabase = await createClient();
   const { data } = await supabase
@@ -30,7 +31,7 @@ export async function openNotificationAction(formData: FormData): Promise<void> 
 
   // The link comes from our own database, but only ever follow paths inside the app.
   const link = (data as { link_path: string | null } | null)?.link_path ?? "";
-  redirect(link.startsWith("/") && !link.startsWith("//") ? link : "/dashboard/notifications");
+  redirect(safePath(link, "/dashboard/notifications"));
 }
 
 function pathMatches(pathname: string, link: string) {

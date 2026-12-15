@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/types";
+import { dbMessage } from "@/lib/safe";
 
 // The database function checks everything (email confirmed, class code valid,
 // matric number not already used) and returns a plain-language error if not.
@@ -23,7 +24,7 @@ export async function completeOnboardingAction(
     p_phone_number: phone,
   });
 
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
   redirect("/");
 }
 
@@ -33,6 +34,6 @@ export async function rejoinAction(_prev: FormState, formData: FormData): Promis
   const supabase = await createClient();
   const { error } = await supabase.rpc("rejoin_with_code", { p_class_code: classCode });
 
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
   redirect("/");
 }

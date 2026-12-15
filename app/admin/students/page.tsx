@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatWhen } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { dbMessage } from "@/lib/safe";
 
 export const metadata: Metadata = { title: "Students" };
 
@@ -42,7 +43,7 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
       <div className="mt-5">
         {error ? (
           <p role="alert" className="text-urgent">
-            {error.message}
+            {dbMessage(error)}
           </p>
         ) : null}
         {!error && students.length === 0 ? <p className="text-muted">No students found.</p> : null}

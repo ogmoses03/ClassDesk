@@ -3,10 +3,11 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { cleanBanner, cleanId, dbMessage, safePath } from "@/lib/safe";
 
 // One-tap closing from the inbox: resolved, answered on the Notice Board, or answered in the FAQs.
 export async function closeInquiryAction(formData: FormData): Promise<void> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
   const reason = String(formData.get("reason") ?? "resolved");
   const back = String(formData.get("back") ?? "/rep/inbox");
 
@@ -16,6 +17,7 @@ export async function closeInquiryAction(formData: FormData): Promise<void> {
   revalidatePath("/rep/inbox");
   revalidatePath("/rep/overview");
 
-  const safeBack = back.startsWith("/rep/inbox") ? back : "/rep/inbox";
-  if (error) redirect(`${safeBack}${safeBack.includes("?") ? "&" : "?"}error=${encodeURIComponent(error.message)}`);
+  const checked = safePath(back, "/rep/inbox");
+  const safeBack = checked.startsWith("/rep/inbox") ? checked : "/rep/inbox";
+  if (error) redirect(`${safeBack}${safeBack.includes("?") ? "&" : "?"}error=${encodeURIComponent(dbMessage(error))}`);
 }

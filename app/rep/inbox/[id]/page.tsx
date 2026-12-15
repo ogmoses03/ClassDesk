@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { closeAndReturnAction, flagStudentAction } from "./actions";
 import { ReplyForm } from "./reply-form";
+import { cleanBanner } from "@/lib/safe";
 
 export const metadata: Metadata = { title: "Conversation" };
 
@@ -125,7 +126,7 @@ export default async function RepInquiryPage({
     <ChatScreen header={header} footer={footer} scrollKey={messages.length}>
       {actionError ? (
         <p role="alert" className="mb-4 rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
-          {actionError}
+          {cleanBanner(actionError)}
         </p>
       ) : null}
       {flagged ? (

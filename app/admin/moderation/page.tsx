@@ -4,6 +4,7 @@ import { namesFor } from "@/lib/admin";
 import { formatWhen } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { decideTransferAction, extendBlockAction, liftBlockAction } from "./actions";
+import { cleanBanner } from "@/lib/safe";
 
 export const metadata: Metadata = { title: "Moderation" };
 
@@ -57,7 +58,7 @@ export default async function AdminModerationPage({ searchParams }: { searchPara
     <div className="space-y-10">
       {error ? (
         <p role="alert" className="rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
-          {error}
+          {cleanBanner(error)}
         </p>
       ) : null}
 

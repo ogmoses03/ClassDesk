@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { deriveSubject } from "@/lib/format";
 import type { FormState } from "@/lib/types";
+import { dbMessage } from "@/lib/safe";
 
 // The database function enforces the real rules (open-question limit, blocks,
 // verified rep exists). We only check lengths here to give friendly messages.
@@ -23,7 +24,7 @@ export async function submitInquiryAction(_prev: FormState, formData: FormData):
     p_details: details,
   });
 
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
 
   revalidatePath("/dashboard/ask");
   return { message: "Sent." };

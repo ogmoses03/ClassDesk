@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { findScope, getRepContext, scopeOptions } from "@/lib/rep";
 import { ANNOUNCEMENT_CATEGORIES } from "@/lib/labels";
 import type { FormState } from "@/lib/types";
+import { cleanId, dbMessage } from "@/lib/safe";
 
 function readFields(formData: FormData) {
   return {
@@ -43,7 +44,7 @@ export async function createAnnouncementAction(_prev: FormState, formData: FormD
 
   // A Faculty Rep can post to the whole faculty, or only to the departments they choose.
   const audience = String(formData.get("audience") ?? "all");
-  const departmentIds = formData.getAll("department_ids").map(String).filter(Boolean);
+  const departmentIds = formData.getAll("department_ids").map(cleanId).filter(Boolean).slice(0, 50);
   let scopeType: string = scope.scope_type;
   let departments: string[] | null = null;
   if (scope.scope_type === "faculty" && audience === "departments") {
@@ -60,21 +61,21 @@ export async function createAnnouncementAction(_prev: FormState, formData: FormD
     department_ids: departments,
     ...fields,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
 
   refresh();
   redirect("/rep/announcements");
 }
 
 export async function updateAnnouncementAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
   const fields = readFields(formData);
   const problem = validate(fields);
   if (problem) return { error: problem };
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("announcements").update(fields).eq("id", id).select("id");
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
   if (!data || data.length === 0) return { error: "You cannot edit this notice." };
 
   refresh();
@@ -82,7 +83,7 @@ export async function updateAnnouncementAction(_prev: FormState, formData: FormD
 }
 
 export async function togglePinAction(formData: FormData): Promise<void> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
   const currentlyPinned = formData.get("pinned") === "true";
   const supabase = await createClient();
   await supabase.from("announcements").update({ is_pinned: !currentlyPinned }).eq("id", id);
@@ -90,7 +91,7 @@ export async function togglePinAction(formData: FormData): Promise<void> {
 }
 
 export async function deleteAnnouncementAction(formData: FormData): Promise<void> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
   const supabase = await createClient();
   await supabase.from("announcements").delete().eq("id", id);
   refresh();

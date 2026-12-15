@@ -13,6 +13,7 @@ import { ChatScreen } from "@/components/chat-screen";
 import { ChatThread, type ChatMessage } from "@/components/chat-thread";
 import { Button } from "@/components/ui/button";
 import { followUpAction, resolveInquiryAction } from "./actions";
+import { cleanBanner } from "@/lib/safe";
 
 export const metadata: Metadata = { title: "Conversation" };
 
@@ -132,7 +133,7 @@ export default async function InquiryPage({
     <ChatScreen header={header} footer={footer} scrollKey={messages.length}>
       {actionError ? (
         <p role="alert" className="mb-4 rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
-          {actionError}
+          {cleanBanner(actionError)}
         </p>
       ) : null}
       <ChatThread messages={messages} />

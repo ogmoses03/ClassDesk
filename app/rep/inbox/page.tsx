@@ -8,6 +8,7 @@ import { formatShort } from "@/lib/format";
 import { CloseMenu } from "@/components/close-menu";
 import { TopicFilter } from "@/components/topic-filter";
 import { cn } from "@/lib/utils";
+import { cleanBanner } from "@/lib/safe";
 
 export const metadata: Metadata = { title: "Inbox" };
 
@@ -124,7 +125,7 @@ export default async function InboxPage({
       <div className="mt-3">
         {actionError ? (
           <p role="alert" className="mb-3 rounded-xl border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
-            {actionError}
+            {cleanBanner(actionError)}
           </p>
         ) : null}
         {error ? (

@@ -4,8 +4,14 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/types";
+import { dbMessage } from "@/lib/safe";
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
+
+// Email sign-up and log-in are switched off while Google is the only way in. The buttons are hidden,
+// but these functions can be called directly by anyone, so they refuse here too.
+const EMAIL_AUTH_ON = process.env.NEXT_PUBLIC_EMAIL_AUTH === "true";
+const EMAIL_OFF = "Email sign-in is not available. Continue with Google.";
 
 async function siteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
@@ -14,6 +20,7 @@ async function siteUrl() {
 }
 
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!EMAIL_AUTH_ON) return { error: EMAIL_OFF };
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
@@ -27,7 +34,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     options: { emailRedirectTo: `${await siteUrl()}/auth/confirm` },
   });
 
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
 
   // When an email is already registered, Supabase returns a user with no identities
   // instead of an error (so strangers cannot probe which emails exist).
@@ -39,6 +46,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
 }
 
 export async function logInAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!EMAIL_AUTH_ON) return { error: EMAIL_OFF };
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
@@ -64,6 +72,7 @@ export async function resendConfirmationAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  if (!EMAIL_AUTH_ON) return { error: EMAIL_OFF };
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!EMAIL_PATTERN.test(email)) return { error: "Enter a valid email address." };
 

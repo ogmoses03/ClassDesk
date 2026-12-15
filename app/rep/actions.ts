@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/types";
+import { cleanId, dbMessage } from "@/lib/safe";
 
 export async function setStatusAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const mode = String(formData.get("mode") ?? "");
@@ -16,14 +17,14 @@ export async function setStatusAction(_prev: FormState, formData: FormData): Pro
     p_mode: mode,
     p_auto_reply: mode === "quiet" ? autoReply : null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
 
   revalidatePath("/rep/overview");
   return { message: "Status updated." };
 }
 
 export async function regenerateCodeAction(formData: FormData): Promise<void> {
-  const classId = String(formData.get("class_id") ?? "");
+  const classId = cleanId(formData.get("class_id"));
   const supabase = await createClient();
   await supabase.rpc("regenerate_class_code", { p_class_id: classId });
   revalidatePath("/rep/overview");

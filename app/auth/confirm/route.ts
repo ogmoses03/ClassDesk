@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { safePath } from "@/lib/safe";
 
 // The link in the confirmation email lands here.
 // We use the "token hash" method rather than the PKCE code method because students
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   const nextParam = searchParams.get("next") ?? "/onboarding";
   // Only allow redirects inside our own site.
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/onboarding";
+  const next = safePath(nextParam, "/onboarding");
 
   const supabase = await createClient();
 

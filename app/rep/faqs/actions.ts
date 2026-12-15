@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { findScope, getRepContext, scopeOptions } from "@/lib/rep";
 import { TOPICS } from "@/lib/labels";
 import type { FormState } from "@/lib/types";
+import { cleanId, dbMessage } from "@/lib/safe";
 
 function readFields(formData: FormData) {
   return {
@@ -40,7 +41,7 @@ export async function createFaqAction(_prev: FormState, formData: FormData): Pro
 
   // A Faculty Rep can publish to the whole faculty, or only to the departments they choose.
   const audience = String(formData.get("audience") ?? "all");
-  const departmentIds = formData.getAll("department_ids").map(String).filter(Boolean);
+  const departmentIds = formData.getAll("department_ids").map(cleanId).filter(Boolean).slice(0, 50);
   let scopeType: string = scope.scope_type;
   let departments: string[] | null = null;
   if (scope.scope_type === "faculty" && audience === "departments") {
@@ -57,21 +58,21 @@ export async function createFaqAction(_prev: FormState, formData: FormData): Pro
     department_ids: departments,
     ...fields,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
 
   refresh();
   redirect("/rep/faqs");
 }
 
 export async function updateFaqAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
   const fields = readFields(formData);
   const problem = validate(fields);
   if (problem) return { error: problem };
 
   const supabase = await createClient();
   const { data, error } = await supabase.from("faqs").update(fields).eq("id", id).select("id");
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
   if (!data || data.length === 0) return { error: "You cannot edit this FAQ." };
 
   refresh();
@@ -79,7 +80,7 @@ export async function updateFaqAction(_prev: FormState, formData: FormData): Pro
 }
 
 export async function toggleArchiveAction(formData: FormData): Promise<void> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
   const archived = formData.get("archived") === "true";
   const supabase = await createClient();
   await supabase.from("faqs").update({ is_archived: !archived }).eq("id", id);
@@ -88,7 +89,7 @@ export async function toggleArchiveAction(formData: FormData): Promise<void> {
 
 // Moves a FAQ one place up or down among the FAQs of the same class or faculty.
 export async function moveFaqAction(formData: FormData): Promise<void> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
   const direction = String(formData.get("direction") ?? "");
 
   const supabase = await createClient();
@@ -115,7 +116,7 @@ export async function moveFaqAction(formData: FormData): Promise<void> {
 
 // Permanently removes a FAQ. Archiving hides it instead and can be undone.
 export async function deleteFaqAction(formData: FormData): Promise<void> {
-  const id = String(formData.get("id") ?? "");
+  const id = cleanId(formData.get("id"));
   const supabase = await createClient();
   await supabase.from("faqs").delete().eq("id", id);
   refresh();

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/lib/types";
+import { dbMessage, safePath } from "@/lib/safe";
 
 // Saves the signed-in person's phone number. The database checks and tidies the format.
 export async function setPhoneAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -12,11 +13,12 @@ export async function setPhoneAction(_prev: FormState, formData: FormData): Prom
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_phone_number", { p_phone: phone });
-  if (error) return { error: error.message };
+  if (error) return { error: dbMessage(error) };
 
   revalidatePath("/dashboard", "layout");
   revalidatePath("/rep", "layout");
 
-  if (next.startsWith("/") && !next.startsWith("//")) redirect(next);
+  const target = safePath(next, "");
+  if (target) redirect(target);
   return { message: "Phone number saved." };
 }
