@@ -1,20 +1,80 @@
-# ClassDesk security review (in progress)
+# ClassDesk security review
 
-Status: **part 1 of 2 done (app code).** Part 2 (database audit, migration 010, hostile-student tests) is next.
+Date: 15 Dec 2026. Scope: Next.js app, Supabase database (project `obeieamshhbogtrzhnbb`), Vercel deployment.
 
-## Threat model
-Attacker: a skilled student with the public Supabase key and their own valid login. Source code is public, so nothing depends on secrecy.
+## 1. Threat model
+Attacker: a skilled student who knows the code (the repo is public), holds the public Supabase key and has a valid Google login of their own. Goals considered: read other people's data (phones, matric numbers, chats), act as a rep or admin, post fake notices, take the app down, take over or squat on other students' identities, guess class codes to join classes.
 
-## Fixed in the app (this release)
-- Browser security headers (CSP, frame blocking, no MIME sniffing, referrer, permissions, HSTS), production only.
-- One `safePath()` for every redirect (rejects `//host`, backslashes, control characters).
-- Database errors are no longer shown raw; only messages the database deliberately raised (code P0001) reach the screen.
-- `?error=` banners are cleaned and capped at 160 characters.
-- Every id coming from a form is checked to be a real UUID before use.
+Rule followed: nothing depends on secrecy. Every protection is enforced by the database (row-level security, column privileges, checked functions), not by the screen.
+
+## 2. What was tested (live, simulating a student login and an anonymous visitor)
+All in a transaction that was rolled back, using the real `authenticated` and `anon` roles.
+
+| Attack | Result |
+|---|---|
+| Read phone number, matric number or matric_normalized of anyone (including self) via table API | Denied (column privilege) |
+| Read other people's profiles, class codes, rep assignments, rep chat, flags, transfers, rep status | 0 rows |
+| Read other students' conversations | Only own rows |
+| Insert a rep assignment directly | Denied |
+| Change own class, status, block, phone or matric via table API | Denied |
+| Post a notice or FAQ as a student (own class, or university-wide) | Blocked by row-level security |
+| Edit or delete notices and FAQs | 0 rows affected |
+| Change classes, faculties, universities, promotion settings | Denied |
+| Call `notify`, `rate_hit`, `generate_class_code`, `promote_students_internal` | Denied |
+| Call admin functions (students list, delete student, set block, promote) | Refused ("Only the Super Admin") |
+| Flag or remove the Super Admin or a rep | Refused |
+| Send in a rep chat, regenerate a class code, reply to or close someone else's question | Refused |
+| Read a student's phone through `inquiry_student_contact` for a question not addressed to you | 0 rows |
+| Anonymous visitor: any table, any function except `landing_stats` | Denied |
+| Brute-force class codes from a new account | 8 wrong guesses, then locked out for 15 minutes |
+| 5000-character message | Refused with a clear message |
+
+## 3. Findings and fixes
+**Fixed in migration 010 (database)**
+- Class codes were generated with `random()` (not secure). Now uses secure random bytes without bias. **All 35 class codes were rotated.**
+- No throttle on class-code guessing, phone-number probing, rep requests, questions, rep chat, transfers, flags. Added a `rate_limits` table and internal checks. Wrong class-code or duplicate phone/matric attempts are counted even though the call "fails" (these functions now return a message instead of raising an error, because a raised error would also undo the attempt counter).
+- Any class rep or assistant could flag or remove other reps and the Super Admin in their class. Now only the Super Admin can act on reps and admins.
+- A class rep who transferred out of a class kept that class's rep powers until the next promotion. Approving a transfer now revokes class-level rep roles.
+- Trigger and helper functions were callable by `anon`. Revoked.
+- Table-write privileges removed from `authenticated` on universities, faculties, departments, classes, rep_assignments (insert) and promotion_settings (insert and delete). The Super Admin still manages these through the SQL editor.
+- Stale 4-argument `can_read_scope` removed.
+- New functions and tables are no longer exposed to the public API by default (default privileges changed).
+- Added `admin_delete_student` (and a button in Admin, Students) so a squatter can be removed and the matric or phone freed.
+- FAQ search input is capped at 100 characters and wildcard characters are escaped.
+- Longer, friendlier length checks added to inquiry, status and FAQ-publish functions (the table already had hard limits).
+- Nightly job `classdesk-rate-limit-cleanup` clears old throttle rows.
+
+**Fixed in the app**
+- Security headers (CSP, frame blocking, nosniff, referrer policy, permissions policy, HSTS), production only.
+- `safePath()` for every redirect, `cleanId()` for every id from a form, `dbMessage()` so raw database errors never reach the screen, `cleanBanner()` for `?error=` text.
 - Sign-out only accepts requests from our own site.
-- Email sign-up, log-in and resend server actions now refuse unless `NEXT_PUBLIC_EMAIL_AUTH=true` (hiding the buttons alone did not close them).
-- `.github/dependabot.yml` added for weekly dependency updates.
-- Repo scan: no secrets committed (the publishable key in `.env.example` is public by design). Only `dangerouslySetInnerHTML` is the static theme script.
+- Email sign-up, log-in and resend actions refuse unless `NEXT_PUBLIC_EMAIL_AUTH=true`.
+- Dependabot weekly updates.
+- No secrets in the repo; the only script injected as HTML is the static theme script.
 
-## Still to do
-See the handoff list: migration 010, rate limits, class-code rotation, RLS and function body audit, active tests, dashboard settings.
+## 4. Residual risks (accepted or for later)
+- **Matric squatting cannot be fully prevented** without an official student list. Mitigation: Admin can delete the squatter; failed claims are throttled. Plan: validate matric numbers against a real list.
+- **Several Google accounts**: a determined person can make many accounts and each gets its own throttle allowance. Class-code guessing is still impractical (about 887 million codes per class).
+- **Removed students can rejoin any class in the university** with a valid code (by design). The Super Admin can see removals.
+- **Reps can read the phone number of any student who messages them** (by design, needed to call). Reps are approved by the Super Admin.
+- **Landing page statistics** call the database on each visit. A flood of visits could add load. Use Vercel Attack Challenge Mode if it happens.
+- **Free plan**: no point-in-time recovery, project pauses after inactivity. Take a manual backup before big changes.
+- Supabase's `statement_timeout` (8 seconds) protects the database from slow queries.
+- Performance notes (not security): 14 foreign keys without indexes and 6 unused indexes. Fine at pilot size; revisit past a few thousand users.
+
+## 5. Owner checklist (dashboard settings)
+1. **Supabase, Authentication, Sign In / Providers, Email: turn the Email provider OFF.** Keep "Allow new users to sign up" ON (it also controls Google sign-up; turning it off locks out every new student).
+2. Authentication, URL Configuration: Site URL `https://classdesk-app.vercel.app`; remove localhost and Codespaces entries from Redirect URLs before launch.
+3. Authentication, Sessions/Rate Limits: leave defaults; check "Detect and revoke potentially compromised refresh tokens" is on.
+4. Project Settings, Data API: Exposed schemas should be `public` only.
+5. Google Cloud: keep the OAuth consent screen published; authorised redirect URI is the Supabase callback.
+6. Vercel: keep Deployment Protection on previews. `NEXT_PUBLIC_SITE_URL` is set (15 Dec 2026).
+7. Add a privacy policy and terms page (names and phone numbers are collected; consider the Nigeria Data Protection Act).
+
+## 6. Incident runbook
+- **Spam or attack on the site**: Vercel, project, Firewall, turn on Attack Challenge Mode. Check Runtime Logs.
+- **A student is abusing**: Admin, Moderation (pause) or Admin, Students (delete account).
+- **Someone guessed or leaked a class code**: the class rep taps Regenerate on Overview. Existing members are unaffected.
+- **A rep account is compromised**: Admin, Requests, remove the rep. The person's sessions end at the next refresh; ask them to change their Google password.
+- **Suspected data leak**: Supabase, Logs, API and Postgres logs; rotate the publishable key only if needed (Project Settings, API Keys); tell affected students.
+- **Restore**: free plan has no automatic point-in-time recovery. Export tables from the SQL editor regularly.

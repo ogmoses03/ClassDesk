@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { formatWhen } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { dbMessage } from "@/lib/safe";
+import { cleanBanner, dbMessage } from "@/lib/safe";
+import { deleteStudentAction } from "./actions";
 
 export const metadata: Metadata = { title: "Students" };
 
@@ -20,8 +21,8 @@ interface Student {
   created_at: string;
 }
 
-export default async function AdminStudentsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
+export default async function AdminStudentsPage({ searchParams }: { searchParams: Promise<{ q?: string; error?: string; deleted?: string }> }) {
+  const { q = "", error: actionError, deleted } = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_students", { p_query: q.trim() || null });
   const students = (data ?? []) as Student[];
@@ -41,6 +42,12 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
       </form>
 
       <div className="mt-5">
+        {cleanBanner(actionError) ? (
+          <p role="alert" className="mb-3 text-urgent">
+            {cleanBanner(actionError)}
+          </p>
+        ) : null}
+        {deleted ? <p className="mb-3 text-resolved">Account deleted.</p> : null}
         {error ? (
           <p role="alert" className="text-urgent">
             {dbMessage(error)}
@@ -72,6 +79,16 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
                     ? `, paused until ${formatWhen(s.blocked_until)}`
                     : ""}
                 </p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-sm font-medium text-urgent">Delete account</summary>
+                  <form action={deleteStudentAction} className="mt-2 flex gap-2">
+                    <input type="hidden" name="id" value={s.id} />
+                    <Input name="confirm" placeholder="Type DELETE" autoComplete="off" aria-label="Type DELETE to confirm" />
+                    <Button type="submit" variant="secondary">
+                      Delete
+                    </Button>
+                  </form>
+                </details>
               </li>
             ))}
           </ul>

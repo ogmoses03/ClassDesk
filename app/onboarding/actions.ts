@@ -17,7 +17,7 @@ export async function completeOnboardingAction(
   const phone = String(formData.get("phone_number") ?? "");
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("complete_onboarding", {
+  const { data, error } = await supabase.rpc("complete_onboarding", {
     p_full_name: fullName,
     p_matric_number: matric,
     p_class_code: classCode,
@@ -25,6 +25,8 @@ export async function completeOnboardingAction(
   });
 
   if (error) return { error: dbMessage(error) };
+  // The database sends back a short message (and counts the attempt) when the class code or details are not accepted.
+  if (typeof data === "string" && data) return { error: data.slice(0, 200) };
   redirect("/");
 }
 
@@ -32,8 +34,9 @@ export async function rejoinAction(_prev: FormState, formData: FormData): Promis
   const classCode = String(formData.get("class_code") ?? "");
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("rejoin_with_code", { p_class_code: classCode });
+  const { data, error } = await supabase.rpc("rejoin_with_code", { p_class_code: classCode });
 
   if (error) return { error: dbMessage(error) };
+  if (typeof data === "string" && data) return { error: data.slice(0, 200) };
   redirect("/");
 }

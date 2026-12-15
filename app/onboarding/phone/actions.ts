@@ -12,8 +12,9 @@ export async function setPhoneAction(_prev: FormState, formData: FormData): Prom
   const next = String(formData.get("next") ?? "");
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("set_phone_number", { p_phone: phone });
+  const { data, error } = await supabase.rpc("set_phone_number", { p_phone: phone });
   if (error) return { error: dbMessage(error) };
+  if (typeof data === "string" && data) return { error: data.slice(0, 200) };
 
   revalidatePath("/dashboard", "layout");
   revalidatePath("/rep", "layout");
