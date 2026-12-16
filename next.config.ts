@@ -31,6 +31,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["web-push"],
   // A new value on every release. The service worker uses it to throw away old saved pages and files,
   // so a phone never mixes an old saved page with a new version of the app.
   env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now()) },

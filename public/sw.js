@@ -258,3 +258,49 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(handleNavigation(event, request, url));
   }
 });
+
+
+// ===== Phone alerts =====
+// The server sends a small encrypted message; we must always show a notification for it.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (error) {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const title = String(data.title || "ClassDesk").slice(0, 80);
+  const options = {
+    body: String(data.body || "").slice(0, 160),
+    icon: "/icons/icon-192.png",
+    // Alerts about the same screen replace each other instead of piling up.
+    tag: typeof data.tag === "string" ? data.tag : undefined,
+    renotify: true,
+    data: { url: typeof data.url === "string" ? data.url : "/dashboard" },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw = event.notification.data && event.notification.data.url;
+  // Only ever open pages inside ClassDesk.
+  const url = typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\") ? raw : "/dashboard";
+
+  event.waitUntil(
+    (async () => {
+      const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of windows) {
+        if (new URL(client.url).origin !== self.location.origin) continue;
+        try {
+          await client.focus();
+          if ("navigate" in client) await client.navigate(url);
+          return;
+        } catch (error) {
+          // Fall through and open a fresh window.
+        }
+      }
+      await clients.openWindow(url);
+    })(),
+  );
+});

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { regenerateCodeAction } from "../actions";
 import { StatusForm } from "../status-form";
 import { RefreshIfStale } from "@/components/refresh-if-stale";
+import { PushSetup } from "@/components/push-setup";
 
 export const metadata: Metadata = { title: "Rep overview" };
 
@@ -111,6 +112,13 @@ export default async function RepOverviewPage() {
           </ul>
         </section>
       ) : null}
+
+      <section>
+        <h2 className="text-lg font-semibold">Alerts</h2>
+        <div className="mt-3">
+          <PushSetup />
+        </div>
+      </section>
     </div>
   );
 }

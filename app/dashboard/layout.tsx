@@ -7,6 +7,7 @@ import { BellLink } from "@/components/bell-link";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { ReadOnVisit } from "@/components/read-on-visit";
 import { LiveSync } from "@/components/live-sync";
+import { PushSync } from "@/components/push-sync";
 import { SavePages } from "@/components/save-pages";
 import { RepsStatus, type RepSummary } from "@/components/reps-status";
 import { WorkspaceSwitch, type WorkspaceLink } from "@/components/workspace-switch";
@@ -87,6 +88,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <DashboardNav variant="bottom" showAsk={!isRep} unread={unread} />
       <ReadOnVisit links={unreadLinks} />
       <LiveSync userId={user.id} />
+      <PushSync userId={user.id} />
       <SavePages instant={!isRep} />
     </div>
   );

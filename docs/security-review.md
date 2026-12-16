@@ -69,7 +69,8 @@ All in a transaction that was rolled back, using the real `authenticated` and `a
 4. Project Settings, Data API: Exposed schemas should be `public` only.
 5. Google Cloud: keep the OAuth consent screen published; authorised redirect URI is the Supabase callback.
 6. Vercel: keep Deployment Protection on previews. `NEXT_PUBLIC_SITE_URL` is set (15 Dec 2026).
-7. Add a privacy policy and terms page (names and phone numbers are collected; consider the Nigeria Data Protection Act).
+7. Supabase, Realtime, Settings: turn OFF "Allow public access" so only private channels work (live updates use private channels).
+8. Add a privacy policy and terms page (names and phone numbers are collected; consider the Nigeria Data Protection Act).
 
 ## 6. Incident runbook
 - **Spam or attack on the site**: Vercel, project, Firewall, turn on Attack Challenge Mode. Check Runtime Logs.
@@ -78,3 +79,10 @@ All in a transaction that was rolled back, using the real `authenticated` and `a
 - **A rep account is compromised**: Admin, Requests, remove the rep. The person's sessions end at the next refresh; ask them to change their Google password.
 - **Suspected data leak**: Supabase, Logs, API and Postgres logs; rotate the publishable key only if needed (Project Settings, API Keys); tell affected students.
 - **Restore**: free plan has no automatic point-in-time recovery. Export tables from the SQL editor regularly.
+
+## 7. Added after the first review (live updates and phone alerts)
+- **Live updates** (migration 013): `realtime.messages` lets each person receive only their own `user:<id>` channel and nobody can broadcast. Signals carry no message text. Bulk events are never signalled.
+- **Phone alerts** (migration 014): `push_subscriptions` is unreadable through the public API. Phones register through `save_push_subscription`, which accepts only the real push services (Google, Mozilla, Apple, Microsoft), so nobody can make our server call an address of their choosing, and is rate limited (20 an hour, 5 phones per person).
+- The alert sender (`/api/push/send`) accepts calls only with a shared secret (kept in Vercel as a hidden value and in the database vault). Phone lookups and clean-up go through database functions that check the same secret, so the app never holds a master database key.
+- The VAPID private key lives only in Vercel (hidden value). Rotating it: generate a new pair, replace `VAPID_PRIVATE_KEY` and `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, redeploy; everyone must turn alerts on again.
+- Alert text appears on lock screens. Alerts travel encrypted through Google/Apple/Mozilla. People can hide previews in their phone's notification settings.

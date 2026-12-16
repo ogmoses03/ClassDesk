@@ -7,6 +7,7 @@ import { formatWhen } from "@/lib/format";
 import { CopyButton } from "@/components/copy-button";
 import { DeleteAccount } from "@/components/delete-account";
 import { InstallApp } from "@/components/install-app";
+import { PushSetup } from "@/components/push-setup";
 import { LogoutForm } from "@/components/logout-form";
 import { PhoneForm } from "@/components/phone-form";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -145,6 +146,13 @@ export default async function ProfilePage() {
             ) : null}
           </>
         )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">Alerts</h2>
+        <div className="mt-3">
+          <PushSetup />
+        </div>
       </section>
 
       <section>
