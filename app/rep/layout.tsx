@@ -7,6 +7,7 @@ import { BellLink } from "@/components/bell-link";
 import { ReadOnVisit } from "@/components/read-on-visit";
 import { LiveSync } from "@/components/live-sync";
 import { PushSync } from "@/components/push-sync";
+import { SavePages } from "@/components/save-pages";
 import { RepNav } from "@/components/rep-nav";
 import { WorkspaceSwitch, type WorkspaceLink } from "@/components/workspace-switch";
 
@@ -64,6 +65,7 @@ export default async function RepLayout({ children }: { children: React.ReactNod
       <ReadOnVisit links={unreadLinks} />
       <LiveSync userId={user.id} />
       <PushSync userId={user.id} />
+      <SavePages home="/rep/inbox" urls={["/rep/inbox"]} />
     </div>
   );
 }

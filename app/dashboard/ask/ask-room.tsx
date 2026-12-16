@@ -4,14 +4,12 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronUp, Moon } from "lucide-react";
 import { submitInquiryAction } from "./actions";
-import { createClient } from "@/lib/supabase/client";
-import type { Faq } from "@/lib/types";
 import { RECIPIENT_LABEL, TOPICS, TOPIC_LABEL, type Recipient } from "@/lib/labels";
 import { ChatHeader } from "@/components/chat-header";
 import { ChatMenu, menuItemClass } from "@/components/chat-menu";
 import { ChatScreen } from "@/components/chat-screen";
 import { ComposerBox } from "@/components/chat-composer";
-import { FaqItem } from "@/components/faq-item";
+import { AnswerNudge } from "@/components/answer-nudge";
 import { FormError } from "@/components/form-error";
 import { cn } from "@/lib/utils";
 
@@ -28,12 +26,6 @@ const PILL_LABEL: Record<Recipient, string> = {
   assistant_rep: "Assistant",
   faculty_rep: "Faculty Rep",
 };
-
-// Turns what the student typed into a loose search: the first few meaningful words, joined with "or".
-function toSearchQuery(text: string) {
-  const words = Array.from(new Set(text.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [])).slice(0, 8);
-  return words.join(" or ");
-}
 
 // The whole "Ask a rep" screen. Switching between the Class Rep, the Assistant and the Faculty Rep
 // swaps the header and the history, so each person's conversations stay separate.
@@ -58,7 +50,6 @@ export function AskRoom({
   const [topic, setTopic] = useState("general");
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [text, setText] = useState("");
-  const [suggestions, setSuggestions] = useState<Faq[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
 
   const rep = reps[recipient];
@@ -73,24 +64,8 @@ export function AskRoom({
       box.style.height = "auto";
     }
     setText("");
-    setSuggestions([]);
     setOptionsOpen(false);
   }, [state]);
-
-  // While the student types, look for FAQs that might already answer it.
-  useEffect(() => {
-    const query = toSearchQuery(text);
-    if (!query) {
-      setSuggestions([]);
-      return;
-    }
-    const timer = setTimeout(async () => {
-      const supabase = createClient();
-      const { data } = await supabase.rpc("search_faqs", { p_query: query });
-      setSuggestions((data ?? []) as Faq[]);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [text]);
 
   const header = (
     <ChatHeader
@@ -239,21 +214,10 @@ export function AskRoom({
       header={header}
       footer={footer}
       floating={floating}
-      scrollKey={`${recipient}-${historyCounts[recipient]}-${suggestions.length}`}
+      overlay={<AnswerNudge text={text} />}
+      scrollKey={`${recipient}-${historyCounts[recipient]}`}
     >
       {history[recipient]}
-
-      {suggestions.length > 0 ? (
-        <section aria-live="polite" className="mt-6 space-y-3 rounded-lg border border-accent/30 bg-accent-tint p-4">
-          <div>
-            <h2 className="font-serif text-lg font-semibold">These answers might help</h2>
-            <p className="text-sm text-muted">Check them before you send your question.</p>
-          </div>
-          {suggestions.map((s) => (
-            <FaqItem key={s.id} question={s.question} answer={s.answer} topic={s.topic} scope={s.scope_type} />
-          ))}
-        </section>
-      ) : null}
     </ChatScreen>
   );
 }

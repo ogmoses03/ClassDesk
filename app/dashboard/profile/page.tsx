@@ -45,10 +45,9 @@ export default async function ProfilePage() {
   if (!profile) redirect("/onboarding");
 
   const supabase = await createClient();
-  const [phoneResult, matricResult, regResult, codeResult, rolesResult, requestsResult] = await Promise.all([
+  const [phoneResult, matricResult, codeResult, rolesResult, requestsResult] = await Promise.all([
     supabase.rpc("get_my_phone"),
     supabase.rpc("get_my_matric"),
-    supabase.rpc("get_my_reg"),
     supabase.rpc("get_my_class_code"),
     supabase.rpc("available_rep_roles"),
     supabase
@@ -61,7 +60,6 @@ export default async function ProfilePage() {
 
   const phone = (phoneResult.data ?? null) as string | null;
   const matric = (matricResult.data ?? null) as string | null;
-  const reg = (regResult.data ?? null) as string | null;
   const classCode = (codeResult.data ?? null) as string | null;
   const openRoles = (rolesResult.data ?? []) as string[];
   const requests = (requestsResult.data ?? []) as RequestRow[];
@@ -70,8 +68,7 @@ export default async function ProfilePage() {
 
   const rows = [
     { label: "Name", value: profile.full_name },
-    { label: "Registration number", value: reg ?? "Not available" },
-    { label: "Matric number", value: matric ?? "Not available" },
+    { label: "Matric / Jamb Reg number", value: matric ?? "Not available" },
     { label: "Phone", value: maskPhone(phone) },
     { label: "Faculty", value: profile.classes.departments.faculties.name },
     { label: "Department", value: profile.classes.departments.name },

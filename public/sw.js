@@ -20,7 +20,7 @@ const PAGE_CACHE = `classdesk-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
 
 // Only these exact pages (no search text) are ever saved for offline reading.
-const SAVEABLE_PAGES = ["/dashboard", "/dashboard/faqs"];
+const SAVEABLE_PAGES = ["/dashboard", "/dashboard/faqs", "/rep/inbox"];
 
 const MAX_STATIC_ENTRIES = 250;
 
@@ -35,16 +35,22 @@ function isRecent(response) {
   return Date.now() - Number(response.headers.get("x-cd-saved-at") || 0) < FRESH_MS;
 }
 
-// Instant opening is only for students. Reps are sent to their inbox by the server when the app opens,
-// so they always go to the server first. The page tells us which one this person is.
-async function setInstant(flag) {
+// The page tells us where this person starts: students on /dashboard, reps on /rep/inbox.
+// That decides which saved page may be shown instantly when the app opens.
+async function setHome(home) {
+  const clean = home === "/rep/inbox" || home === "/dashboard" ? home : "";
   const cache = await caches.open(PAGE_CACHE);
-  await cache.put("/__instant", new Response(flag ? "1" : "0"));
+  await cache.put("/__home", new Response(clean));
 }
 
-async function isInstantOn() {
-  const hit = await caches.match("/__instant", { cacheName: PAGE_CACHE });
-  return !!hit && (await hit.text()) === "1";
+async function getHome() {
+  const hit = await caches.match("/__home", { cacheName: PAGE_CACHE });
+  return hit ? await hit.text() : "";
+}
+
+async function hasOpenWindow() {
+  const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
+  return windows.length > 0;
 }
 
 // Fetches the newest copy of a page and keeps it for next time. If we were sent to the login page,
@@ -189,7 +195,7 @@ self.addEventListener("message", (event) => {
   const data = event.data;
   if (data === "CLEAR_SAVED_PAGES") event.waitUntil(caches.delete(PAGE_CACHE));
   if (data && data.type === "SAVE_PAGES" && Array.isArray(data.urls)) {
-    event.waitUntil(setInstant(data.instant === true).then(() => savePages(data.urls)));
+    event.waitUntil(setHome(data.home).then(() => savePages(data.urls)));
   }
 });
 
@@ -203,11 +209,20 @@ async function cacheFirst(request) {
 }
 
 async function handleNavigation(event, request, url) {
-  const saveable = SAVEABLE_PAGES.includes(url.pathname) && url.search === "";
+  const plain = url.search === "";
+  const saveable = SAVEABLE_PAGES.includes(url.pathname) && plain;
+  const home = plain ? await getHome() : "";
 
-  // Opening Updates or FAQs: show the saved copy immediately (the screen appears at once, even on slow data)
+  // A rep opening the app arrives on /dashboard (the app's start page). Send them straight to their inbox
+  // without waiting for the server to do it.
+  if (home === "/rep/inbox" && url.pathname === "/dashboard" && !(await hasOpenWindow())) {
+    return Response.redirect(new URL("/rep/inbox", self.location.origin).href, 302);
+  }
+
+  // Opening your home screen: show the saved copy immediately (the screen appears at once, even on slow data)
   // and fetch the newest one in the background. The page then refreshes itself if the copy was old.
-  if (saveable && (await isInstantOn())) {
+  const instant = saveable && (home === "/rep/inbox" ? url.pathname === "/rep/inbox" : home === "/dashboard");
+  if (instant) {
     const saved = await caches.match(url.pathname, { cacheName: PAGE_CACHE });
     if (saved && isRecent(saved)) {
       event.waitUntil(refreshSaved(url.pathname));

@@ -90,7 +90,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <ReadOnVisit links={unreadLinks} />
       <LiveSync userId={user.id} />
       <PushSync userId={user.id} />
-      <SavePages instant={!isRep} />
+      <SavePages home={isRep ? "/rep/inbox" : "/dashboard"} urls={isRep ? ["/rep/inbox"] : ["/dashboard", "/dashboard/faqs"]} />
     </div>
   );
 }

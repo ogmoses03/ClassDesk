@@ -15,7 +15,6 @@ export async function completeOnboardingAction(
   const matric = String(formData.get("matric_number") ?? "");
   const classCode = String(formData.get("class_code") ?? "");
   const phone = String(formData.get("phone_number") ?? "");
-  const reg = String(formData.get("reg_number") ?? "");
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("complete_onboarding", {
@@ -23,7 +22,6 @@ export async function completeOnboardingAction(
     p_matric_number: matric,
     p_class_code: classCode,
     p_phone_number: phone,
-    p_reg_number: reg,
   });
 
   if (error) return { error: dbMessage(error) };

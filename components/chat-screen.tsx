@@ -15,12 +15,15 @@ export function ChatScreen({
   header,
   footer,
   floating,
+  overlay,
   scrollKey,
   children,
 }: {
   header: React.ReactNode;
   footer: React.ReactNode;
   floating?: React.ReactNode;
+  // A small card that sits just above the message box (for example "this may already be answered").
+  overlay?: React.ReactNode;
   scrollKey?: string | number;
   children: React.ReactNode;
 }) {
@@ -116,6 +119,12 @@ export function ChatScreen({
         <div ref={scroller} className={cn("h-full overflow-y-auto overscroll-contain px-4 pb-4", floating ? "pt-20" : "pt-4")}>
           <div className="mx-auto w-full max-w-2xl">{children}</div>
         </div>
+
+        {overlay ? (
+          <div className="pointer-events-none absolute inset-x-0 bottom-2 z-10 px-4">
+            <div className="pointer-events-auto mx-auto w-full max-w-2xl">{overlay}</div>
+          </div>
+        ) : null}
       </div>
 
       <div

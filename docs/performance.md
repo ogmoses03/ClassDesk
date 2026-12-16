@@ -41,3 +41,12 @@ When adding a page: give it a skeleton, fetch independent data with `Promise.all
 - No typing indicators or "seen" ticks (presence is capped at 20 messages/second on the free plan).
 - Supabase creates today's message partition the first time someone connects. Before the first-ever connection, signals are silently skipped (saving a message is never affected).
 - A hostile student could open many connections to fill the 200 limit. Effect: other chats fall back to 12-second refresh, nothing breaks.
+
+## Opening the app (iPhone launch)
+- Branded splash screens (`public/splash`, registered in `app/layout.tsx`) replace the blank black screen iPhones show while a Home Screen app starts. They only apply to apps added to the Home Screen AFTER this release (remove and re-add).
+- `app/loading.tsx` paints a navy logo screen immediately, so the phone never waits on a blank page while the signed-in page is prepared.
+- Students open on a saved copy of Updates; reps are sent straight to a saved copy of their inbox (the service worker redirects `/dashboard` to `/rep/inbox` when the app is launched, no server trip), then the page refreshes in the background.
+- `components/viewport-settle.tsx` performs an invisible 1px nudge at launch on iPhone Home Screen apps to stop the bottom bar sitting slightly off until the first drag.
+
+## "This may already be answered" popup
+`suggest_answers(text)` (migration 016) searches FAQs and updates from the last 120 days that the student may see. It needs at least two meaningful words in the typed text and a result must share at least half of them (minimum two), so loosely related items stay quiet. It matches shared words, not meaning, so FAQ questions should be written in the words students use.
