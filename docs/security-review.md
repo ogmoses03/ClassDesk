@@ -89,3 +89,6 @@ All in a transaction that was rolled back, using the real `authenticated` and `a
 
 ## 8. Dependency updates (Dependabot)
 Dependabot proposes updates as pull requests, and each builds a preview on Vercel. A proposal to jump TypeScript 5.9 to 7.0 failed its preview build (Next.js 15 could not load `next.config.ts`). Production was never affected because only merged changes reach production. Rule: never merge major-version proposals, or `@supabase/ssr` minor steps, without testing. `.github/dependabot.yml` now ignores major versions, runs monthly and opens at most 3 proposals.
+
+## 9. Registration and matric number formats
+Registration number: 12 digits then 2 letters (`202660833952GD`). Matric number: 3 letters / year / 3 digits (`CSC/2026/001`, year 2000 to the current year). Enforced in the database (`complete_onboarding`, `set_student_ids`) and on the form. Both are unique per university and the registration number is private like the matric number (column hidden from the public API; only the Super Admin list shows it). Once both are valid they cannot be changed by the student, which stops identity swapping. The registration number is the number used to sign in to admission portals, so treat it as sensitive.

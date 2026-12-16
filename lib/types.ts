@@ -10,6 +10,8 @@ export interface Profile {
   status: "active" | "alumni" | "removed";
   blocked_until: string | null;
   has_phone: boolean;
+  // Registration and matric numbers saved in the required format.
+  has_ids: boolean;
   classes: {
     level: number;
     departments: {

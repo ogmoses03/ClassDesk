@@ -32,6 +32,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!user) redirect("/login");
   if (!profile || profile.status === "removed") redirect("/onboarding");
   if (!profile.has_phone) redirect("/onboarding/phone");
+  if (!profile.has_ids) redirect("/onboarding/ids");
 
   // One shared lookup (see lib/shell.ts) gives the reps, unread count and roles in a single database trip.
   const { reps, unread, assignments, isAdmin, unreadLinks } = await getShell();

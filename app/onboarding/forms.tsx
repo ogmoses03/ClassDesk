@@ -33,20 +33,49 @@ function ClassCodeField() {
   );
 }
 
+// Registration and matric numbers must follow these exact patterns (the database checks them too).
+export function IdFields() {
+  return (
+    <>
+      <Field
+        id="reg_number"
+        label="Registration number"
+        autoCapitalize="characters"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        maxLength={14}
+        pattern="[0-9]{12}[A-Za-z]{2}"
+        title="12 digits followed by 2 letters, for example 202660833952GD"
+        placeholder="202660833952GD"
+        required
+        hint="12 digits followed by 2 letters. Each registration number can have one account."
+      />
+      <Field
+        id="matric_number"
+        label="Matric number"
+        autoCapitalize="characters"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        maxLength={12}
+        pattern="[A-Za-z]{3}/[0-9]{4}/[0-9]{3}"
+        title="3 letters, the year, then 3 digits, for example CSC/2026/001"
+        placeholder="CSC/2026/001"
+        required
+        hint="3 letters, a slash, the year, a slash, then 3 digits. Each matric number can have one account."
+      />
+    </>
+  );
+}
+
 export function JoinForm({ defaultName }: { defaultName?: string }) {
   const [state, action] = useActionState(completeOnboardingAction, undefined);
 
   return (
     <form action={action} className="mt-8 space-y-6">
       <Field id="full_name" label="Full name" autoComplete="name" defaultValue={defaultName} required />
-      <Field
-        id="matric_number"
-        label="Matric number"
-        autoCapitalize="characters"
-        autoComplete="off"
-        required
-        hint="Exactly as it appears on your student ID. Each matric number can have one account."
-      />
+      <IdFields />
       <Field
         id="phone_number"
         label="Phone number"

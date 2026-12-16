@@ -2,7 +2,7 @@
 
 **Flow.** A notification row is created (a reply, a new question, a rep message...) -> a database trigger (`push_on_notification`, migration 014) checks the person turned alerts on and the kind is on the allow-list -> `pg_net` calls `POST /api/push/send` with the shared secret -> the route looks up the person's phones (`push_targets`) and sends an encrypted alert with the `web-push` library -> the phone's service worker (`public/sw.js`, `push` event) shows it; tapping opens the right screen (`notificationclick`).
 
-**Kinds that send alerts:** inquiry, inquiry_answered, rep_chat, rep_request, rep_access, moderation, transfer, test. Anything else (for example bulk promotion notices) deliberately does not, so thousands of alerts are never fired at once. Add a kind by editing the trigger's `when (...)` list.
+**Kinds that send alerts:** inquiry, inquiry_answered, rep_chat, rep_request, rep_access, moderation, transfer, notice (urgent notices only), test. Anything else (for example bulk promotion notices) deliberately does not, so thousands of alerts are never fired at once. Add a kind by editing the trigger's `when (...)` list.
 
 **Quiet hours / timed status:** quiet reps do not get a notification row, so they get no alert either. Alerts resume automatically when the timer ends.
 
@@ -16,4 +16,6 @@
 
 **Limits to remember:** Vercel Hobby functions and Supabase free plan are enough for thousands of alerts a day. The route is called once per notification. If the free plan ever pauses the project, alerts pause too.
 
-**Not built yet:** alerts for new notices (notices do not create notifications today; decide who should be alerted and for which notices), an app-icon unread badge, per-person "hide message preview" setting.
+**Urgent notices:** posting (or later switching on) Urgent creates one alert for the audience, once per notice, excluding the author. At most 5 alerting urgent notices per author per hour (the notice still posts). Normal notices never alert.
+
+**Not built yet:** an app-icon unread badge, per-person "hide message preview" setting.

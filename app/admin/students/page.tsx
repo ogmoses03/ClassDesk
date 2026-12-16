@@ -13,6 +13,7 @@ interface Student {
   id: string;
   full_name: string;
   matric_number: string;
+  reg_number: string | null;
   phone_number: string | null;
   status: string;
   department: string;
@@ -35,7 +36,7 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
       </p>
 
       <form action="/admin/students" method="get" role="search" className="mt-5 flex gap-2">
-        <Input type="search" name="q" defaultValue={q} placeholder="Search by name or matric number" aria-label="Search students" />
+        <Input type="search" name="q" defaultValue={q} placeholder="Search by name, matric or reg number" aria-label="Search students" />
         <Button type="submit" variant="secondary" aria-label="Search">
           <Search size={18} aria-hidden="true" />
         </Button>
@@ -61,7 +62,7 @@ export default async function AdminStudentsPage({ searchParams }: { searchParams
               <li key={s.id} className="px-4 py-3">
                 <p className="font-medium">{s.full_name}</p>
                 <p className="mt-0.5 text-sm text-muted">
-                  {s.matric_number}, {s.department}, Part {s.level}
+                  {s.matric_number}, {s.reg_number ?? "no reg number"}, {s.department}, Part {s.level}
                 </p>
                 <p className="mt-0.5 text-sm">
                   {s.phone_number ? (
