@@ -45,10 +45,10 @@ export function IdFields() {
       spellCheck={false}
       maxLength={14}
       pattern="([A-Za-z]{3}/[0-9]{4}/[0-9]{3})|([0-9]{12}[A-Za-z]{2})"
-      title="Matric number like CSC/2026/001, or JAMB registration number like 202660833952GD"
-      placeholder="CSC/2026/001 or 202660833952GD"
+      title="Matric number like CSC/2026/001, or JAMB registration number like 202612345678AB"
+      placeholder="CSC/2026/001 or 202612345678AB"
       required
-      hint="Your matric number (CSC/2026/001) or, if you do not have one yet, your JAMB registration number (202660833952GD). Each number can have one account."
+      hint="Your matric number (CSC/2026/001) or, if you do not have one yet, your JAMB registration number (202612345678AB). Each number can have one account."
     />
   );
 }

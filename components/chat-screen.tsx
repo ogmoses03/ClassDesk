@@ -46,9 +46,12 @@ export function ChatScreen({
 
     const update = () => {
       if (viewport) {
-        el.style.height = `${viewport.height}px`;
+        const keyboard = window.innerHeight - viewport.height > 120;
+        // On an iPhone Home Screen app the screen can be measured a little short at launch (see ViewportSettle).
+        const shortfall = keyboard ? 0 : Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cd-shortfall")) || 0;
+        el.style.height = `${viewport.height + shortfall}px`;
         el.style.top = `${viewport.offsetTop}px`;
-        setKeyboardOpen(window.innerHeight - viewport.height > 120);
+        setKeyboardOpen(keyboard);
       }
       if (atBottom.current) scrollToBottom();
     };
@@ -57,11 +60,13 @@ export function ChatScreen({
     viewport?.addEventListener("resize", update);
     viewport?.addEventListener("scroll", update);
     window.addEventListener("resize", update);
+    window.addEventListener("cd-shortfall", update);
 
     return () => {
       viewport?.removeEventListener("resize", update);
       viewport?.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      window.removeEventListener("cd-shortfall", update);
       document.documentElement.classList.remove("chat-open");
     };
   }, []);
@@ -101,7 +106,7 @@ export function ChatScreen({
       style={{ height: "100dvh" }}
       className="fixed left-0 right-0 top-0 z-50 flex flex-col bg-paper md:left-[248px]"
     >
-      <div className="shrink-0 border-b border-hairline bg-surface/90 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] shadow-[0_10px_28px_-18px_rgba(30,40,80,0.45)] backdrop-blur-xl">
+      <div className="relative z-20 shrink-0 border-b border-hairline bg-surface/90 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] shadow-[0_10px_28px_-18px_rgba(30,40,80,0.45)] backdrop-blur-xl">
         <div className="mx-auto w-full max-w-2xl">{header}</div>
       </div>
 
