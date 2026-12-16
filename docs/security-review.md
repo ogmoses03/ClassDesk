@@ -86,3 +86,6 @@ All in a transaction that was rolled back, using the real `authenticated` and `a
 - The alert sender (`/api/push/send`) accepts calls only with a shared secret (kept in Vercel as a hidden value and in the database vault). Phone lookups and clean-up go through database functions that check the same secret, so the app never holds a master database key.
 - The VAPID private key lives only in Vercel (hidden value). Rotating it: generate a new pair, replace `VAPID_PRIVATE_KEY` and `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, redeploy; everyone must turn alerts on again.
 - Alert text appears on lock screens. Alerts travel encrypted through Google/Apple/Mozilla. People can hide previews in their phone's notification settings.
+
+## 8. Dependency updates (Dependabot)
+Dependabot proposes updates as pull requests, and each builds a preview on Vercel. A proposal to jump TypeScript 5.9 to 7.0 failed its preview build (Next.js 15 could not load `next.config.ts`). Production was never affected because only merged changes reach production. Rule: never merge major-version proposals, or `@supabase/ssr` minor steps, without testing. `.github/dependabot.yml` now ignores major versions, runs monthly and opens at most 3 proposals.

@@ -2,9 +2,18 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+    # Monthly and few at a time: every proposal builds a preview and needs a human to check it.
     schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    # Big version jumps (for example TypeScript 5 to 7, Next 15 to 16) can break the app and must be done
+    # deliberately, not by an automatic proposal. Only small, safe updates are proposed.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Before version 1.0, even a "minor" step of the Supabase login library can change how login cookies work.
+      - dependency-name: "@supabase/ssr"
+        update-types: ["version-update:semver-minor"]
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
