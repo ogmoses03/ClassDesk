@@ -55,3 +55,9 @@ When adding a page: give it a skeleton, fetch independent data with `Promise.all
 - `public/launch.html` (navy + logo) is saved by the service worker and shown the instant the installed app opens on `/dashboard` (only when no ClassDesk window is open yet). It reads `cd-home` from localStorage (written by `SavePages`) and hands over to `/rep/inbox` or `/dashboard`, where the saved copy (or the network) takes over.
 - The login-check middleware now runs on the Edge runtime (no separate cold-starting server function per request).
 - If a cold start is still slow, the remaining time is the server waking up (Vercel Hobby has no warm instances): check Speed Insights and Vercel runtime logs.
+
+## Rep inbox at scale
+- `rep_inbox` (migration 018) finds the page of conversations first, from index `inquiries_inbox_idx`, then looks up student/class/latest message for just those 30 rows. Cost no longer grows with history. Measured with 6,000 conversations: Resolved 158 ms -> 9 ms (Pending 32 -> 10 ms). Keyset paging (`p_after_at`, `p_after_id`, `p_limit`, max 60) powers "Show older".
+- The first page of every tab (Pending, Answered, Resolved, All) is loaded together in parallel, so switching tabs is instant and never replaces the screen with a skeleton (`app/rep/inbox/inbox-client.tsx`). The topic filter shows what is already loaded immediately and confirms with the server. The URL is updated with `history.replaceState`, so refreshes and closing a conversation keep you on the same tab.
+- Live refreshes replace the first page but keep older pages the rep already loaded.
+- Pattern for any long list: select the page of ids from an indexed table first, join details afterwards, never `limit` after the joins.
