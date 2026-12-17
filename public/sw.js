@@ -90,7 +90,11 @@ function findAssets(text) {
 async function trimStatic(cache) {
   const keys = await cache.keys();
   const extra = keys.length - MAX_STATIC_ENTRIES;
-  if (extra > 0) await Promise.all(keys.slice(0, extra).map((key) => cache.delete(key)));
+  if (extra <= 0) return;
+  // Never remove the pages the app needs to open and to work offline, even though they were saved first.
+  const keep = new Set([OFFLINE_URL, "/launch.html", "/icons/logo-mark.png", "/icons/icon-192.png"]);
+  const removable = keys.filter((key) => !keep.has(new URL(key.url).pathname));
+  await Promise.all(removable.slice(0, extra).map((key) => cache.delete(key)));
 }
 
 // Saves every build file the given page needs, so the page can start up with no connection.
@@ -142,6 +146,8 @@ async function precacheOfflinePage() {
   const response = await fetch(OFFLINE_URL, { cache: "reload" });
   if (!response.ok) return;
   await cache.put(OFFLINE_URL, response.clone());
+  // The tiny page shown the instant the installed app opens.
+  await cache.add("/launch.html").catch(() => undefined);
 
   // Keep the styles and scripts the offline page needs, so it looks right without data.
   const html = await response.text();
@@ -213,10 +219,12 @@ async function handleNavigation(event, request, url) {
   const saveable = SAVEABLE_PAGES.includes(url.pathname) && plain;
   const home = plain ? await getHome() : "";
 
-  // A rep opening the app arrives on /dashboard (the app's start page). Send them straight to their inbox
-  // without waiting for the server to do it.
-  if (home === "/rep/inbox" && url.pathname === "/dashboard" && !(await hasOpenWindow())) {
-    return Response.redirect(new URL("/rep/inbox", self.location.origin).href, 302);
+  // The installed app opens on /dashboard. Show a tiny saved launch screen (navy and logo) at once, which then
+  // moves on to your real home page. This replaces the blank screen while the server wakes up. Only when no
+  // ClassDesk window is open yet, so ordinary navigation and reloads are untouched.
+  if (url.pathname === "/dashboard" && plain && !(await hasOpenWindow())) {
+    const launch = await caches.match("/launch.html", { cacheName: STATIC_CACHE });
+    if (launch) return launch;
   }
 
   // Opening your home screen: show the saved copy immediately (the screen appears at once, even on slow data)

@@ -46,12 +46,9 @@ export function ChatScreen({
 
     const update = () => {
       if (viewport) {
-        const keyboard = window.innerHeight - viewport.height > 120;
-        // On an iPhone Home Screen app the screen can be measured a little short at launch (see ViewportSettle).
-        const shortfall = keyboard ? 0 : Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cd-shortfall")) || 0;
-        el.style.height = `${viewport.height + shortfall}px`;
+        el.style.height = `${viewport.height}px`;
         el.style.top = `${viewport.offsetTop}px`;
-        setKeyboardOpen(keyboard);
+        setKeyboardOpen(window.innerHeight - viewport.height > 120);
       }
       if (atBottom.current) scrollToBottom();
     };
@@ -60,13 +57,11 @@ export function ChatScreen({
     viewport?.addEventListener("resize", update);
     viewport?.addEventListener("scroll", update);
     window.addEventListener("resize", update);
-    window.addEventListener("cd-shortfall", update);
 
     return () => {
       viewport?.removeEventListener("resize", update);
       viewport?.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
-      window.removeEventListener("cd-shortfall", update);
       document.documentElement.classList.remove("chat-open");
     };
   }, []);

@@ -4,7 +4,6 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 import { InstallBanner } from "@/components/install-banner";
 import { PwaBoot } from "@/components/pwa-boot";
 import { NavigationProgress } from "@/components/navigation-progress";
-import { ViewportSettle } from "@/components/viewport-settle";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
@@ -79,7 +78,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SpeedInsights sampleRate={0.2} />
         {children}
         <PwaBoot />
-        <ViewportSettle />
       </body>
     </html>
   );

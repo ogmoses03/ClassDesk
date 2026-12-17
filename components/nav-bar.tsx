@@ -122,7 +122,7 @@ export function NavBar({
   return (
     <nav
       aria-label={ariaLabel}
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)_+_0.5rem_-_var(--cd-shortfall,0px))] z-20 transform-gpu md:hidden"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-20 transform-gpu md:hidden"
     >
       <ul className="flex items-end justify-between rounded-[2rem] border border-hairline bg-surface/85 px-2 py-1 shadow-[0_22px_46px_-18px_rgba(30,40,80,0.45)] backdrop-blur-xl">
         {left.map(renderItem)}

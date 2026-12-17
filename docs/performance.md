@@ -46,7 +46,12 @@ When adding a page: give it a skeleton, fetch independent data with `Promise.all
 - Branded splash screens (`public/splash`, registered in `app/layout.tsx`) replace the blank black screen iPhones show while a Home Screen app starts. They only apply to apps added to the Home Screen AFTER this release (remove and re-add).
 - `app/loading.tsx` paints a navy logo screen immediately, so the phone never waits on a blank page while the signed-in page is prepared.
 - Students open on a saved copy of Updates; reps are sent straight to a saved copy of their inbox (the service worker redirects `/dashboard` to `/rep/inbox` when the app is launched, no server trip), then the page refreshes in the background.
-- `components/viewport-settle.tsx` performs an invisible 1px nudge at launch on iPhone Home Screen apps to stop the bottom bar sitting slightly off until the first drag.
+- **iPhone launch height bug (WebKit 301108 / 254868 / 313800):** with a see-through status bar and `viewport-fit=cover`, iOS launches Home Screen apps one status-bar short (pale band, nav bar floating high until the first drag). Fixed by sizing `html, body` to `100vh` in standalone mode (`app/globals.css`). Do NOT try to measure and shift fixed elements in JavaScript: the missing strip cannot be drawn on, and the value goes stale without any event.
 
 ## "This may already be answered" popup
 `suggest_answers(text)` (migration 016) searches FAQs and updates from the last 120 days that the student may see. It needs at least two meaningful words in the typed text and a result must share at least half of them (minimum two), so loosely related items stay quiet. It matches shared words, not meaning, so FAQ questions should be written in the words students use.
+
+## Cold start without a blank screen
+- `public/launch.html` (navy + logo) is saved by the service worker and shown the instant the installed app opens on `/dashboard` (only when no ClassDesk window is open yet). It reads `cd-home` from localStorage (written by `SavePages`) and hands over to `/rep/inbox` or `/dashboard`, where the saved copy (or the network) takes over.
+- The login-check middleware now runs on the Edge runtime (no separate cold-starting server function per request).
+- If a cold start is still slow, the remaining time is the server waking up (Vercel Hobby has no warm instances): check Speed Insights and Vercel runtime logs.

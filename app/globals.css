@@ -124,6 +124,17 @@
 }
 
 
+/* iPhone Home Screen app: with a see-through status bar, iOS launches the app one status-bar short
+   (a pale band at the bottom, with the nav bar floating too high until the first drag).
+   Sizing the page to the full screen height (100vh, not 100dvh) in the installed app makes iOS
+   grow it to the full screen by itself. See WebKit bugs 301108 and 254868. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    height: 100vh;
+  }
+}
+
 /* A small card popping up above the message box. */
 @keyframes cd-pop {
   from { opacity: 0; transform: translateY(10px) scale(0.97); }

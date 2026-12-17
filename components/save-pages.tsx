@@ -9,6 +9,11 @@ export function SavePages({ home, urls }: { home: "/dashboard" | "/rep/inbox"; u
   const key = urls.join(",");
 
   useEffect(() => {
+    try {
+      localStorage.setItem("cd-home", home);
+    } catch {
+      // Private mode: the launch screen then opens on /dashboard, which still works for everyone.
+    }
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
 
     const save = async () => {

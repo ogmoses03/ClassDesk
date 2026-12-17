@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1c2b">
+<title>ClassDesk</title>
+<style>
+  html, body { margin: 0; height: 100vh; background: #0d1d2b; }
+  body { display: flex; align-items: center; justify-content: center; }
+  img { width: 88px; height: 88px; border-radius: 22px; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { img { animation: none; } }
+</style>
+</head>
+<body>
+<img src="/icons/logo-mark.png" alt="ClassDesk" width="88" height="88">
+<noscript><meta http-equiv="refresh" content="0;url=/dashboard"></noscript>
+<script>
+  // This page is shown instantly when the installed app opens, then hands over to your real home screen.
+  (function () {
+    var home = "/dashboard";
+    try {
+      var saved = localStorage.getItem("cd-home");
+      if (saved === "/rep/inbox" || saved === "/dashboard") home = saved;
+    } catch (e) {}
+    location.replace(home);
+  })();
+</script>
+</body>
+</html>
