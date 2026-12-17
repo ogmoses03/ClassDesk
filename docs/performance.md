@@ -61,3 +61,9 @@ When adding a page: give it a skeleton, fetch independent data with `Promise.all
 - The first page of every tab (Pending, Answered, Resolved, All) is loaded together in parallel, so switching tabs is instant and never replaces the screen with a skeleton (`app/rep/inbox/inbox-client.tsx`). The topic filter shows what is already loaded immediately and confirms with the server. The URL is updated with `history.replaceState`, so refreshes and closing a conversation keep you on the same tab.
 - Live refreshes replace the first page but keep older pages the rep already loaded.
 - Pattern for any long list: select the page of ids from an indexed table first, join details afterwards, never `limit` after the joins.
+
+## One chat per student per rep (migration 019)
+- An `inquiries` row is now the whole chat between one student and one rep role (unique on `student_id, recipient`). A new message from either side continues it: a student's message sets it back to Pending (and refreshes `pending_since`), a rep's reply sets it to Answered (also when it was Resolved). Old duplicate conversations were merged in time order (nothing deleted except the empty shells).
+- Ordering: Pending = longest waiting first (`pending_since`); Answered / Resolved / All = latest activity first (`last_activity_at`, kept up to date by triggers). `rep_inbox` returns `sort_at` and uses it as the paging cursor.
+- Rules now: no "3 open conversations" cap (it can never exceed the 3 rep roles), no one-follow-up cap. Kept: no more than 5 unanswered messages in a row, blocks/pauses, alumni cannot send, rate limits. A short reply such as "ok" is fine inside an existing chat; the first message to a rep must still be a proper question (5+ characters).
+- The topic tag shows the latest topic; it changes only when a Resolved or Answered chat is reopened with a different topic selected.

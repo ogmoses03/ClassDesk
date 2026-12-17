@@ -53,7 +53,6 @@ export default async function InquiryPage({
   const repLabel = RECIPIENT_LABEL[inquiry.recipient];
   const wanted = inquiry.recipient === "faculty_rep" ? "faculty_rep" : "class_rep";
   const repName = (reps.find((r) => r.rep_role === wanted) ?? reps.find((r) => r.rep_role === "assistant_rep"))?.rep_name ?? repLabel;
-  const canFollowUp = inquiry.status === "answered" && inquiry.followup_count < 1;
 
   const messages: ChatMessage[] = [
     { id: "question", mine: true, body: inquiry.details, created_at: inquiry.created_at },
@@ -90,45 +89,35 @@ export default async function InquiryPage({
     />
   );
 
-  let footer: React.ReactNode;
-  if (inquiry.status === "pending") {
-    footer = <p className="text-center text-sm text-muted">Waiting for a reply. You will get a notification when it arrives.</p>;
-  } else if (inquiry.status === "resolved") {
-    footer = (
-      <div className="space-y-1 text-center text-sm text-muted">
-        <p>This conversation is resolved.</p>
-        {inquiry.published_faq_id ? (
-          <p>
-            Your rep published the answer as an FAQ, so it now helps the whole class.{" "}
-            <Link href="/dashboard/faqs" className="font-medium text-accent underline underline-offset-4">
-              See the FAQs
-            </Link>
-          </p>
-        ) : null}
-      </div>
-    );
-  } else {
-    footer = (
-      <div className="space-y-3">
-        {canFollowUp ? (
-          <>
-            <p className="text-sm text-muted">You can send one follow-up, so make it count.</p>
-            <ChatComposer action={followUpAction} inquiryId={inquiry.id} placeholder="Write your follow-up..." />
-          </>
-        ) : (
-          <p className="text-center text-sm text-muted">
-            You have used your follow-up. If this did not solve it, ask a new question.
-          </p>
-        )}
+  const footer = (
+    <div className="space-y-3">
+      {inquiry.status === "pending" ? (
+        <p className="text-center text-xs text-muted">Waiting for a reply. You will get a notification when it arrives.</p>
+      ) : null}
+      {inquiry.status === "resolved" ? (
+        <div className="space-y-1 text-center text-xs text-muted">
+          <p>Marked resolved. Write below to continue this chat.</p>
+          {inquiry.published_faq_id ? (
+            <p>
+              Your rep published an answer as an FAQ, so it now helps the whole class.{" "}
+              <Link href="/dashboard/faqs" className="font-medium text-accent underline underline-offset-4">
+                See the FAQs
+              </Link>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      <ChatComposer action={followUpAction} inquiryId={inquiry.id} placeholder="Write a message..." />
+      {inquiry.status === "answered" ? (
         <form action={resolveInquiryAction} className="flex justify-center">
           <input type="hidden" name="id" value={inquiry.id} />
           <Button type="submit" variant="secondary" className="h-9 px-4 text-sm">
             This solved it, mark as resolved
           </Button>
         </form>
-      </div>
-    );
-  }
+      ) : null}
+    </div>
+  );
 
   return (
     <ChatScreen header={header} footer={footer} scrollKey={messages.length}>

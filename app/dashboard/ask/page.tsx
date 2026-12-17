@@ -16,7 +16,6 @@ import { RefreshIfStale } from "@/components/refresh-if-stale";
 
 export const metadata: Metadata = { title: "Ask a rep" };
 
-const OPEN_LIMIT = 3;
 const HISTORY_LIMIT = 30;
 
 type MessageRow = InquiryMessage & { inquiry_id: string };
@@ -38,23 +37,16 @@ export default async function AskPage() {
 
   const supabase = await createClient();
 
-  const [listResult, openResult] = await Promise.all([
-    supabase
-      .from("inquiries")
-      .select("id, student_id, subject, topic, status, recipient, details, followup_count, published_faq_id, created_at, resolved_at")
-      .eq("student_id", profile.id)
-      .order("created_at", { ascending: false })
-      .limit(HISTORY_LIMIT),
-    supabase
-      .from("inquiries")
-      .select("id", { count: "exact", head: true })
-      .eq("student_id", profile.id)
-      .in("status", ["pending", "answered"]),
-  ]);
+  // One chat per rep, so this is only ever a handful of rows.
+  const listResult = await supabase
+    .from("inquiries")
+    .select("id, student_id, subject, topic, status, recipient, details, followup_count, published_faq_id, created_at, resolved_at")
+    .eq("student_id", profile.id)
+    .order("created_at", { ascending: false })
+    .limit(HISTORY_LIMIT);
 
   // Oldest first, like any chat: the newest conversation sits just above the message box.
   const conversations = ((listResult.data ?? []) as InquiryDetail[]).slice().reverse();
-  const openCount = openResult.count ?? 0;
   const allReps = shell.reps;
 
   const reps: Record<Recipient, RepInfo | null> = {
@@ -82,12 +74,10 @@ export default async function AskPage() {
     profile.blocked_until && new Date(profile.blocked_until) > new Date() ? profile.blocked_until : null;
 
   let blockedMessage: string | null = null;
-  if (profile.status === "alumni") blockedMessage = "Alumni accounts can read updates and FAQs but cannot send new questions.";
-  else if (blockedUntil) blockedMessage = `New questions are paused until ${formatWhen(blockedUntil)}.`;
+  if (profile.status === "alumni") blockedMessage = "Alumni accounts can read updates and FAQs but cannot send new messages.";
+  else if (blockedUntil) blockedMessage = `Messages are paused until ${formatWhen(blockedUntil)}.`;
   else if (!reps.class_rep && !reps.assistant_rep && !reps.faculty_rep)
     blockedMessage = "No verified rep is available yet. Check the FAQs for now.";
-  else if (openCount >= OPEN_LIMIT)
-    blockedMessage = `You have ${OPEN_LIMIT} open conversations. Wait for a reply, or mark one resolved, before starting another.`;
 
   // Each rep's conversations are kept apart, so switching the toggle only shows that rep's chat.
   const history = {} as Record<Recipient, React.ReactNode>;
@@ -146,14 +136,14 @@ export default async function AskPage() {
                       href={`/dashboard/ask/${c.id}`}
                       className={cn(buttonVariants({ variant: "secondary" }), "h-9 px-4 text-sm")}
                     >
-                      Reply or mark resolved
+                      Mark resolved
                     </Link>
                   </div>
                 ) : null}
 
                 {c.status === "resolved" ? (
                   <p className="text-center text-xs text-muted">
-                    This conversation is resolved.
+                    Marked resolved. Write below to continue this chat.
                     {c.published_faq_id ? (
                       <>
                         {" "}
@@ -181,8 +171,6 @@ export default async function AskPage() {
         history={history}
         historyCounts={historyCounts}
         blockedMessage={blockedMessage}
-        openCount={openCount}
-        openLimit={OPEN_LIMIT}
       />
     </>
   );

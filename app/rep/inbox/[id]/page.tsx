@@ -115,10 +115,12 @@ export default async function RepInquiryPage({
 
   const footer =
     inquiry.status === "resolved" ? (
-      <p className="text-center text-sm text-muted">
-        This conversation is resolved.
-        {inquiry.published_faq_id ? " Its answer was published to the FAQ." : ""}
-      </p>
+      <div className="space-y-2">
+        <p className="text-center text-xs text-muted">
+          Marked resolved{inquiry.published_faq_id ? " and published to the FAQ" : ""}. Replying will reopen this chat.
+        </p>
+        <ReplyForm inquiryId={inquiry.id} subject={inquiry.subject} />
+      </div>
     ) : (
       <ReplyForm inquiryId={inquiry.id} subject={inquiry.subject} />
     );

@@ -16,6 +16,8 @@ export interface InboxRow {
   last_at: string;
   unanswered: number;
   created_at: string;
+  // What this chat is ordered by: how long it has waited (Pending) or its latest activity (everything else).
+  sort_at: string;
 }
 
 export const INBOX_STATUSES = [

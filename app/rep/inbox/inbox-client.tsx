@@ -24,8 +24,8 @@ const keyOf = (status: string, topic: string) => `${status}|${topic}`;
 
 // Where a row sits relative to another, in the order this status is listed (pending: oldest first; others: newest first).
 function comesAfter(status: string, row: InboxRow, last: InboxRow) {
-  const a = `${row.created_at}|${row.id}`;
-  const b = `${last.created_at}|${last.id}`;
+  const a = `${row.sort_at}|${row.id}`;
+  const b = `${last.sort_at}|${last.id}`;
   return status === "pending" ? a > b : a < b;
 }
 
@@ -99,7 +99,7 @@ export function InboxClient({
         p_role: roleKey,
         p_status: s,
         p_topic: t === "all" ? null : t,
-        p_after_at: after?.created_at ?? null,
+        p_after_at: after?.sort_at ?? null,
         p_after_id: after?.id ?? null,
         p_limit: INBOX_PAGE,
       });

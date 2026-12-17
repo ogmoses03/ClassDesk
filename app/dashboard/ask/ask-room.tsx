@@ -34,15 +34,11 @@ export function AskRoom({
   history,
   historyCounts,
   blockedMessage,
-  openCount,
-  openLimit,
 }: {
   reps: Record<Recipient, RepInfo | null>;
   history: Record<Recipient, React.ReactNode>;
   historyCounts: Record<Recipient, number>;
   blockedMessage: string | null;
-  openCount: number;
-  openLimit: number;
 }) {
   const [state, action] = useActionState(submitInquiryAction, undefined);
   const firstAvailable = (["class_rep", "assistant_rep", "faculty_rep"] as const).find((r) => reps[r]) ?? "class_rep";
@@ -195,12 +191,6 @@ export function AskRoom({
                   ))}
                 </div>
               </div>
-
-              {openCount > 0 ? (
-                <p className="text-xs text-muted">
-                  {openCount} of {openLimit} open conversations
-                </p>
-              ) : null}
             </div>
           ) : null
         }
