@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { completeOnboardingAction, rejoinAction } from "./actions";
 import { Field } from "@/components/field";
 import { FormError } from "@/components/form-error";
@@ -71,6 +72,10 @@ export function JoinForm({ defaultName }: { defaultName?: string }) {
       />
       <ClassCodeField />
       <FormError message={state?.error} />
+      <p className="text-center text-xs text-muted">
+        By joining you agree to the <Link href="/terms" className="underline underline-offset-4">Terms</Link> and{" "}
+        <Link href="/privacy" className="underline underline-offset-4">Privacy Policy</Link>.
+      </p>
       <SubmitButton pendingText="Joining">Join my class</SubmitButton>
     </form>
   );

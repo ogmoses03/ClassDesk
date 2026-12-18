@@ -2,7 +2,7 @@
 
 **Flow.** A notification row is created (a reply, a new question, a rep message...) -> a database trigger (`push_on_notification`, migration 014) checks the person turned alerts on and the kind is on the allow-list -> `pg_net` calls `POST /api/push/send` with the shared secret -> the route looks up the person's phones (`push_targets`) and sends an encrypted alert with the `web-push` library -> the phone's service worker (`public/sw.js`, `push` event) shows it; tapping opens the right screen (`notificationclick`).
 
-**Kinds that send alerts:** inquiry, inquiry_answered, rep_chat, rep_request, rep_access, moderation, transfer, notice (urgent notices only), test. Anything else (for example bulk promotion notices) deliberately does not, so thousands of alerts are never fired at once. Add a kind by editing the trigger's `when (...)` list.
+**Kinds that send alerts:** inquiry, inquiry_answered, rep_chat, rep_request, rep_access, moderation, transfer, notice (urgent notices only), system (health alerts to the Super Admin), test. Anything else (for example bulk promotion notices) deliberately does not, so thousands of alerts are never fired at once. Add a kind by editing the trigger's `when (...)` list.
 
 **Quiet hours / timed status:** quiet reps do not get a notification row, so they get no alert either. Alerts resume automatically when the timer ends.
 

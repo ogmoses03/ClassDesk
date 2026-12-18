@@ -1,8 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportError } from "@/lib/report-error";
+
 // Last safety net: used only if the whole app fails to start. It replaces the normal page
 // shell, so it carries its own simple styling and does not depend on anything else.
-export default function GlobalError() {
+export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
+  useEffect(() => reportError(error), [error]);
+
   return (
     <html lang="en">
       <body

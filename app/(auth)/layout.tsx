@@ -16,6 +16,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Wordmark />
       </div>
       <div className="flex flex-1 flex-col justify-center py-10">{children}</div>
+      <p className="text-center text-xs text-muted">
+        By continuing you agree to our{" "}
+        <Link href="/terms" className="underline underline-offset-4">Terms</Link> and{" "}
+        <Link href="/privacy" className="underline underline-offset-4">Privacy Policy</Link>.
+      </p>
     </main>
   );
 }

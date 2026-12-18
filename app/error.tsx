@@ -1,10 +1,14 @@
 "use client";
 
+import { useEffect } from "react";
 import { RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { reportError } from "@/lib/report-error";
 
 // Shown instead of a raw browser error if a screen fails while it is running.
-export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => reportError(error), [error]);
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col items-center justify-center px-5 py-10 text-center">
       <span className="flex size-16 items-center justify-center rounded-3xl bg-accent-tint text-accent">

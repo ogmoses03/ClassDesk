@@ -345,6 +345,10 @@ export default async function HomePage() {
       <footer className="border-t border-hairline">
         <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-8 text-sm text-muted md:flex-row md:items-center md:justify-between">
           <p>&copy; 2026 ClassDesk. All rights reserved.</p>
+          <p className="flex gap-4">
+            <Link href="/privacy" className="underline underline-offset-4">Privacy</Link>
+            <Link href="/terms" className="underline underline-offset-4">Terms</Link>
+          </p>
           <p>Starting with the Faculty of Computing Science and Engineering, Obafemi Awolowo University.</p>
         </div>
       </footer>

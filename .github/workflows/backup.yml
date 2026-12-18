@@ -1,0 +1,69 @@
+name: Nightly database backup
+
+# Saves an ENCRYPTED copy of the ClassDesk database every night (and whenever you press "Run workflow").
+# Why: the free Supabase plan has no automatic backups. The copy is encrypted before it is stored, because this
+# repository is public and the database holds private details (phone numbers, matric/JAMB numbers, messages).
+# Setup and restore steps: docs/backups-and-restore.md
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # 02:30 UTC every night
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the two secrets are set
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "Missing secret SUPABASE_DB_URL or BACKUP_PASSPHRASE. See docs/backups-and-restore.md" >&2
+            exit 1
+          fi
+
+      - name: Install PostgreSQL 17 tools (must match the database version)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates gnupg
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          sudo sh -c 'echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Dump the database
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          # Everything ClassDesk stores (tables, rules, functions, data)...
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --format=custom --no-owner --no-privileges --schema=public --file=public.dump
+          # ...and the sign-in accounts, so people keep their identity if the project is ever rebuilt.
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --format=custom --data-only --no-owner --no-privileges --table=auth.users --table=auth.identities --file=auth.dump
+          tar -cf backup.tar public.dump auth.dump
+          ls -l backup.tar
+
+      - name: Encrypt (nothing readable is ever stored)
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --symmetric --cipher-algo AES256 \
+            --output "classdesk-backup-$(date -u +%F).tar.gpg" backup.tar
+          rm -f backup.tar public.dump auth.dump
+          ls -l *.gpg
+
+      - name: Keep the encrypted copy for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: classdesk-backup
+          path: "*.gpg"
+          retention-days: 30
+          if-no-files-found: error

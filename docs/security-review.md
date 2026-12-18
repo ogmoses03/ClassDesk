@@ -92,3 +92,10 @@ Dependabot proposes updates as pull requests, and each builds a preview on Verce
 
 ## 9. Matric / JAMB registration number format
 One required field accepts either a matric number (3 letters / year / 3 digits, e.g. `CSC/2026/001`, year 2000 to the current year) or a JAMB registration number (12 digits then 2 letters, e.g. `202612345678AB`). Enforced in the database (`check_student_id`, used by `complete_onboarding` and `set_student_id`) and on the form. Unique per university; the column is hidden from the public API (only the Super Admin list shows it). Once a valid number is saved the student cannot change it (stops identity swapping). The JAMB registration number is used to sign in to admission portals, so treat it as sensitive.
+
+## 10. Operating safeguards added before launch
+- **Backups:** encrypted nightly database copy via GitHub Actions (`.github/workflows/backup.yml`). The repository is public, so the file is encrypted (AES-256) before it is stored; the passphrase and database connection string live only in GitHub secrets. Treat the passphrase like a master key.
+- **Error log:** `error_log` is unreadable through the public API. Signed-in people can add reports (20 an hour each); only the Super Admin can read them (`admin_recent_errors`). Reports hold the page, the error text, the account id and browser type, and are deleted after 30 days.
+- **Health alerts:** `check_system_health()` runs every 15 minutes (pg_cron) and sends the Super Admin an in-app and phone alert for: database over 80% of its limit, failing phone alerts, many wrong class-code attempts, and error spikes. Each kind is rate-limited so it cannot spam.
+- **`/api/health`** returns only `{ ok }` and response time, for uptime monitors.
+- **Privacy Policy and Terms** pages added (`/privacy`, `/terms`) and linked from sign-in and the join form. They are drafts for legal review.
