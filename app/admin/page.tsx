@@ -60,7 +60,6 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
                 <li key={r.id} className="rounded-lg border border-hairline bg-surface p-4">
                   <p className="font-medium">{who?.full_name ?? "Unknown student"}</p>
                   <p className="mt-0.5 text-sm text-muted">
-                    {who?.matric_number ? `${who.matric_number}, ` : ""}
                     {ROLE_LABEL[r.role]}, {where(r)}
                   </p>
                   <p className="mt-0.5 text-sm text-muted">Requested {formatWhen(r.requested_at)}</p>

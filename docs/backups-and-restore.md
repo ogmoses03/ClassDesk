@@ -4,7 +4,7 @@
 The free Supabase plan keeps **no backups**. If the project were deleted, paused for too long or damaged, everything would be gone.
 Paid Supabase plans include daily backups (and optional point-in-time recovery). Until you upgrade, `.github/workflows/backup.yml` makes an **encrypted** copy every night. Keep using it after upgrading: a copy that lives outside Supabase is still valuable.
 
-The copy contains private data (phone numbers, matric/JAMB numbers, messages) and this repository is public, so the file is encrypted with a passphrase **before** it is stored. Without the passphrase it is useless to anyone, including you. **Store the passphrase somewhere safe that is not your phone only** (a password manager, or written down and kept safely).
+The copy contains private data (names, phone numbers, messages) and this repository is public, so the file is encrypted with a passphrase **before** it is stored. Without the passphrase it is useless to anyone, including you. **Store the passphrase somewhere safe that is not your phone only** (a password manager, or written down and kept safely).
 
 ## One-time setup (about 5 minutes, works on a phone)
 1. **Supabase**, open your project, tap **Connect** (top of the page), choose **Session pooler**, and copy the connection string. It looks like `postgresql://postgres.<ref>:[YOUR-PASSWORD]@aws-...pooler.supabase.com:5432/postgres`.
@@ -15,6 +15,12 @@ The copy contains private data (phone numbers, matric/JAMB numbers, messages) an
    - Name `BACKUP_PASSPHRASE`, value: a long random phrase (at least 20 characters). **Save it elsewhere too.**
 3. Repository, **Actions** tab, **Nightly database backup**, **Run workflow**. Wait for a green tick (about 2 minutes). Open the run and check an artifact called `classdesk-backup` exists.
 4. If it fails, GitHub emails you. Open the failed run and send me the first red lines.
+
+## Get warned if a night is missed (recommended)
+GitHub switches off scheduled workflows in a repository that has had no activity for 60 days, so backups could stop without anyone noticing. A "heartbeat" prevents that:
+1. **Better Stack**, **Heartbeats**, **Create heartbeat**: name `ClassDesk backup`, expected every **1 day**, grace period **3 hours**, alerts to you. Copy its URL.
+2. GitHub, repository, Settings, Secrets and variables, Actions, New repository secret: name `BACKUP_HEARTBEAT_URL`, value the URL.
+3. Run the backup workflow once. The heartbeat should turn green. From now on, a missed night alerts you.
 
 ## Check that a backup really works (do this once, then every few months)
 An untested backup is only a hope. On a computer or Codespaces:

@@ -22,7 +22,6 @@ interface RawShell {
     status: Profile["status"];
     blocked_until: string | null;
     has_phone: boolean;
-    has_ids: boolean;
     class_id: string;
     faculty_id: string;
     level: number;
@@ -75,7 +74,6 @@ export const getShell = cache(async (): Promise<Shell> => {
           status: p.status,
           blocked_until: p.blocked_until,
           has_phone: p.has_phone,
-          has_ids: p.has_ids,
           classes: {
             level: p.level,
             departments: { name: p.department, short_code: p.short_code, faculties: { name: p.faculty } },

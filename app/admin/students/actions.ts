@@ -5,8 +5,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { cleanId, dbMessage } from "@/lib/safe";
 
-// Permanently deletes a student's account (for example, someone using another student's matric number).
-// The matric and phone number become free again. The Super Admin must type DELETE to confirm.
+// Permanently deletes a student's account (for example, someone using another student's phone number).
+// The phone number becomes free again. The Super Admin must type DELETE to confirm.
 export async function deleteStudentAction(formData: FormData): Promise<void> {
   const id = cleanId(formData.get("id"));
   if (String(formData.get("confirm") ?? "").trim() !== "DELETE") {

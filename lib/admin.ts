@@ -14,12 +14,12 @@ export const getAdminContext = cache(async () => {
 // Looks up names for a list of people, since some tables only store ids.
 export async function namesFor(ids: string[]) {
   const unique = Array.from(new Set(ids.filter(Boolean)));
-  const map = new Map<string, { full_name: string; matric_number: string }>();
+  const map = new Map<string, { full_name: string }>();
   if (unique.length === 0) return map;
 
   const supabase = await createClient();
   const { data } = await supabase.rpc("admin_names", { p_ids: unique });
-  for (const p of (data ?? []) as { id: string; full_name: string; matric_number: string }[]) {
+  for (const p of (data ?? []) as { id: string; full_name: string }[]) {
     map.set(p.id, p);
   }
   return map;

@@ -20,7 +20,7 @@ export default function PrivacyPage() {
       <H2>2. What we collect</H2>
       <UL>
         <li><strong>Sign-in details</strong> from your Google account: your name and email address. We never see your Google password.</li>
-        <li><strong>Your profile:</strong> your full name, your matric number or JAMB registration number, your phone number, and your class (department and part).</li>
+        <li><strong>Your profile:</strong> your full name, your phone number, and your class (department and part). We do not ask for your matric number, JAMB registration number or any other ID number.</li>
         <li><strong>Your activity:</strong> the messages you send to your reps and their replies, notifications sent to you, and, if you are a rep, your status and your notices and FAQs.</li>
         <li><strong>Moderation records:</strong> if a rep or the Super Admin pauses or removes you, we keep a record of when and why.</li>
         <li><strong>Phone alerts (optional):</strong> if you turn them on, the technical address your phone or browser gives us so we can send alerts, and your browser type.</li>
@@ -37,9 +37,9 @@ export default function PrivacyPage() {
 
       <H2>4. Who can see what</H2>
       <UL>
-        <li><strong>Other students</strong> cannot see your phone number, matric number or JAMB registration number, or your messages to reps.</li>
-        <li><strong>The rep you message</strong> (Class Rep, Assistant Class Rep or Faculty Rep, depending on who you write to) can see your name, department and your conversation. They can also see your phone number, so they can call you. They never see your matric number or JAMB registration number.</li>
-        <li><strong>The Super Admin</strong> can see your name, class, phone number, matric or JAMB number and account status, to approve reps, deal with abuse and fix problems.</li>
+        <li><strong>Other students</strong> cannot see your phone number or your messages to reps.</li>
+        <li><strong>The rep you message</strong> (Class Rep, Assistant Class Rep or Faculty Rep, depending on who you write to) can see your name, department and your conversation. They can also see your phone number, so they can call you.</li>
+        <li><strong>The Super Admin</strong> can see your name, class, phone number and account status, to approve reps, deal with abuse and fix problems.</li>
         <li>Notices and FAQs are visible to their intended audience (your class, department, faculty or university) and show the name of the rep who posted them.</li>
       </UL>
       <p>We do not sell your information.</p>
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
       </UL>
       <p>To use these rights, delete your account in the app, or contact us:</p>
       <Contact />
-      <p>Your matric or JAMB number is locked once saved, to stop people taking over each other&apos;s identity. To correct it, contact us.</p>
+      <p>If you need to correct your name or phone number, contact us.</p>
 
       <H2>9. Keeping your information safe</H2>
       <p>

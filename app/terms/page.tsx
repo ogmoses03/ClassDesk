@@ -21,7 +21,7 @@ export default function TermsPage() {
       <H2>2. Your account</H2>
       <UL>
         <li>You sign in with your own Google account. Keep it secure. Do not let others use your account.</li>
-        <li>Give your real name, phone number and your own matric or JAMB registration number. Using someone else&apos;s number is not allowed.</li>
+        <li>Give your real name and your own phone number. Using someone else&apos;s details is not allowed.</li>
         <li>Join only the class you belong to. Class codes are for your classmates.</li>
         <li>You must be at least 16.</li>
       </UL>

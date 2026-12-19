@@ -34,33 +34,12 @@ function ClassCodeField() {
   );
 }
 
-// One field for either number. The patterns are checked here and again by the database.
-export function IdFields() {
-  return (
-    <Field
-      id="matric_number"
-      label="Matric/Jamb Reg Number"
-      autoCapitalize="characters"
-      autoComplete="off"
-      autoCorrect="off"
-      spellCheck={false}
-      maxLength={14}
-      pattern="([A-Za-z]{3}/[0-9]{4}/[0-9]{3})|([0-9]{12}[A-Za-z]{2})"
-      title="Matric number like CSC/2026/001, or JAMB registration number like 202612345678AB"
-      placeholder="CSC/2026/001 or 202612345678AB"
-      required
-      hint="Your matric number (CSC/2026/001) or, if you do not have one yet, your JAMB registration number (202612345678AB). Each number can have one account."
-    />
-  );
-}
-
 export function JoinForm({ defaultName }: { defaultName?: string }) {
   const [state, action] = useActionState(completeOnboardingAction, undefined);
 
   return (
     <form action={action} className="mt-8 space-y-6">
       <Field id="full_name" label="Full name" autoComplete="name" defaultValue={defaultName} required />
-      <IdFields />
       <Field
         id="phone_number"
         label="Phone number"

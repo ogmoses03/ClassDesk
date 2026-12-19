@@ -20,7 +20,6 @@ export default async function RepLayout({ children }: { children: React.ReactNod
 
   const { profile } = await getViewer();
   if (profile && !profile.has_phone) redirect("/onboarding/phone");
-  if (profile && !profile.has_ids) redirect("/onboarding/ids");
 
   const { unread, inboxUnread, isAdmin, unreadLinks } = await getShell();
 

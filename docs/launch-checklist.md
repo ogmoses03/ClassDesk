@@ -3,7 +3,7 @@
 Read top to bottom. Do each phase fully before starting the next. "You" = the owner. Click paths are written for a phone.
 
 ## What is already done (verified)
-- Security: hostile-student tests, strict number formats, rate limits, class-code lockouts, private data hidden from the public API (see `docs/security-review.md`).
+- Security: hostile-student tests, rate limits, class-code lockouts, private data hidden from the public API (see `docs/security-review.md`).
 - Speed: server in London next to the database, one-trip page frame, instant tabs, paged inbox (9 ms with 6,000 chats), saved launch screen (see `docs/performance.md`).
 - Live updates and phone alerts built to stay inside free-plan limits (`docs/push-notifications.md`).
 - Encrypted nightly backup workflow (`docs/backups-and-restore.md`), Privacy Policy and Terms pages (`/privacy`, `/terms`), error reporting, health page (`/admin/health`), health endpoint (`/api/health`) and automatic phone alerts to you when something looks wrong.
@@ -33,14 +33,19 @@ Open supabase.com, project **classdesk**.
 Follow `docs/backups-and-restore.md` (2 secrets in GitHub, run the workflow once, check the green tick). Download one backup and prove you can decrypt it. Keep the passphrase somewhere other than your phone.
 
 ### D. Watching
-1. Create a free account at **uptimerobot.com**. Add an HTTP(S) monitor for `https://classdesk-app.vercel.app/api/health`, interval 5 minutes, alerts to your email.
-2. In the app, Admin, **Health**: bookmark it. You also receive a phone alert for: database nearly full, phone alerts failing, many wrong class-code attempts, app errors spiking.
-3. Vercel, project **classdesk**, **Speed Insights**: confirm it is Enabled.
+1. **Better Stack** (betterstack.com, Uptime): **Monitors**, **Create monitor**.
+   - URL to monitor: `https://classdesk-app.vercel.app/api/health`
+   - Check type: expected status code **200**, or a keyword check for `"ok":true` (the page answers `{"ok":true,...}` when the website AND the database are fine).
+   - Check frequency: the shortest your plan allows. Alerts: email and the Better Stack phone app.
+   - If you already made a monitor, open it and confirm it points at `/api/health`, not just the home page (the home page can load while the database is down).
+2. Better Stack, **Heartbeats**: create the backup heartbeat described in `docs/backups-and-restore.md`.
+3. In the app, Admin, **Health**: bookmark it. You also receive a phone alert for: database nearly full, phone alerts failing, many wrong class-code attempts, app errors spiking.
+4. Vercel, project **classdesk**, **Speed Insights**: confirm it is Enabled.
 
 ### E. Legal
 1. Vercel, project, Settings, **Environment Variables**: add `NEXT_PUBLIC_CONTACT_EMAIL` (an address you read) and `NEXT_PUBLIC_OPERATOR_NAME` (your name or organisation). Redeploy.
 2. Open `/privacy` and `/terms` and read them. They are plain-language drafts written from what the app really does. **Have someone with legal knowledge (ideally familiar with the Nigeria Data Protection Act 2023) review them before the full launch.** Also consider whether you must register with the Nigeria Data Protection Commission as a data controller (ask the reviewer).
-3. Decide whether you really need the JAMB registration number. It is useful as an ID but sensitive (it is used to sign in to admission portals). If a matric number is enough, collecting less is safer.
+3. ClassDesk does **not** collect a matric number, JAMB registration number or any ID number (removed on purpose, for privacy). It collects only name, phone number, class and Google email.
 
 ### F. Plans
 Decide before Phase 2. Roughly: Supabase Pro (daily backups, no pausing, more live connections) and Vercel Pro (commercial use). Check current prices on their pricing pages. At minimum upgrade Supabase before the full launch. Then update the database size limit the health check uses: `update public.system_settings set value = 8000 where key = 'db_limit_mb';` (value in MB; Pro includes 8 GB).
@@ -85,6 +90,6 @@ Repeat per faculty. Before adding other universities, buy a domain and set up a 
 
 ## Limits to remember
 - Free Supabase: 200 live connections, pauses after inactivity, no backups. Free Vercel: for non-commercial use.
-- Matric/JAMB squatting cannot be fully prevented without an official student list; you can delete a squatter in Admin, Students.
+- With no ID number collected, ClassDesk cannot check that someone really belongs to a class beyond the class code and a unique phone number. Reps can remove anyone who should not be there, and you can delete accounts in Admin, Students.
 - Alerts need the person to turn them on, and on iPhone only work for the Home Screen app.
 - Everything is run by one person. Share the passphrase, the Vercel and Supabase access with one trusted second person, so the app is never stuck waiting for you.

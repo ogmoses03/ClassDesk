@@ -77,7 +77,7 @@ const roles = [
 
 const steps = [
   { title: "Sign in with Google", text: "Use the Google account you already have. No new password, no waiting for an email." },
-  { title: "Join your class", text: "Enter your name, matric number and the class code from your rep." },
+  { title: "Join your class", text: "Enter your name, phone number and the class code from your rep." },
   { title: "Read, search, ask", text: "Check updates and FAQs first. If you still need help, ask your rep in a short chat." },
 ];
 

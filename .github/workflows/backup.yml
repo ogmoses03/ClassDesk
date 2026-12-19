@@ -2,7 +2,7 @@ name: Nightly database backup
 
 # Saves an ENCRYPTED copy of the ClassDesk database every night (and whenever you press "Run workflow").
 # Why: the free Supabase plan has no automatic backups. The copy is encrypted before it is stored, because this
-# repository is public and the database holds private details (phone numbers, matric/JAMB numbers, messages).
+# repository is public and the database holds private details (names, phone numbers, messages).
 # Setup and restore steps: docs/backups-and-restore.md
 
 on:
@@ -67,3 +67,11 @@ jobs:
           path: "*.gpg"
           retention-days: 30
           if-no-files-found: error
+
+      # Optional: tells your monitoring service (for example a Better Stack "heartbeat") that the backup worked.
+      # If a night is missed, you get an alert. Add the secret BACKUP_HEARTBEAT_URL to turn this on.
+      - name: Report success to the monitoring service
+        env:
+          HEARTBEAT: ${{ secrets.BACKUP_HEARTBEAT_URL }}
+        run: |
+          if [ -n "$HEARTBEAT" ]; then curl -fsS --retry 3 --max-time 20 "$HEARTBEAT" > /dev/null; fi
