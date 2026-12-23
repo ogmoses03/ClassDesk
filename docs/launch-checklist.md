@@ -75,6 +75,19 @@ Move on only if:
 ## Phase 2. One faculty (about 2,000 users)
 Upgrade the plans first (section F). Give out the class codes faculty by faculty over a few days, not all at once: the first day many people sign up and that is when problems show. Watch Health closely for the first 3 days. Tell reps how to use the inbox (one chat per student).
 
+### Bringing a new department or class in (repeat for each)
+Use Admin, **Classes**: it lists all 35 classes with their code, Class Rep, assistants and student count.
+1. **Pick the rep first.** Choose a trusted, active student for each Part (a Class Rep is one per department and part). Don't hand out a class's code before it has a rep: students would be told "There is no verified rep for this yet".
+2. **Give the rep candidate the code.** Admin, Classes, **Copy code** for that class, and send it to them privately.
+3. **They join and request.** They sign in with Google, join with the code, then Profile, **Request rep access**, Class Rep.
+4. **You approve** in Admin, **Requests**. Check Admin, Classes: the class now shows its rep.
+5. **The rep invites the class.** The rep copies the code from their Overview and shares it with classmates (students can also share it from their Profile). Optionally approve up to 2 Assistant Class Reps.
+6. **Faculty Rep:** there is one per faculty (needed for questions to the Faculty Rep and for faculty-wide notices). Someone must request it on their Profile and you approve it. Until then, students who choose "Faculty Rep" see that no rep is available.
+7. If a code spreads where it shouldn't, the rep taps Regenerate on Overview. Existing members are unaffected.
+
+### Check every network before the faculty-wide launch
+Some internet providers block or break `vercel.app` addresses. Have a few people test on MTN, Airtel, Glo and 9mobile (mobile data) and a few common Wi-Fi networks. If any fails, a custom domain (and possibly Cloudflare in front) becomes a launch requirement. See `docs/performance.md`.
+
 ## Phase 3. Everyone else
 Repeat per faculty. Before adding other universities, buy a domain and set up a custom email sender and Google brand verification.
 

@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
-// A simple "is ClassDesk alive?" check for an uptime monitor (for example UptimeRobot).
+// A simple "is ClassDesk alive?" check for an uptime monitor (for example Better Stack).
 // It confirms the website is up AND the database answers, and returns nothing private.
 export async function GET() {
   const started = Date.now();

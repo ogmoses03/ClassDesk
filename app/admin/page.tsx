@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { namesFor } from "@/lib/admin";
 import { formatWhen } from "@/lib/format";
@@ -42,6 +43,10 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-10">
+      <Link href="/admin/health" className="inline-flex h-9 items-center rounded-full border border-hairline bg-surface px-4 text-sm font-medium text-accent">
+        System health
+      </Link>
+
       {error ? (
         <p role="alert" className="rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">
           {cleanBanner(error)}

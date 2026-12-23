@@ -67,3 +67,6 @@ When adding a page: give it a skeleton, fetch independent data with `Promise.all
 - Ordering: Pending = longest waiting first (`pending_since`); Answered / Resolved / All = latest activity first (`last_activity_at`, kept up to date by triggers). `rep_inbox` returns `sort_at` and uses it as the paging cursor.
 - Rules now: no "3 open conversations" cap (it can never exceed the 3 rep roles), no one-follow-up cap. Kept: no more than 5 unanswered messages in a row, blocks/pauses, alumni cannot send, rate limits. A short reply such as "ok" is fine inside an existing chat; the first message to a rep must still be a proper question (5+ characters).
 - The topic tag shows the latest topic; it changes only when a Resolved or Answered chat is reopened with a different topic selected.
+
+## Reachability (vercel.app blocked on some networks)
+If a network cannot open `*.vercel.app` (while vercel.com still works) the cause is the provider's DNS or filtering, not the app. Test: other network, other DNS (1.1.1.1 / 8.8.8.8). Fix path: custom domain first; if the block is on Vercel's IP addresses, put Cloudflare in front of the domain.
