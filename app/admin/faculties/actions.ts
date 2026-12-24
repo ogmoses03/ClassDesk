@@ -25,7 +25,7 @@ function parseDepartments(raw: string): { name: string; code: string }[] | strin
   return departments;
 }
 
-function back(kind: "error" | "created", message: string): never {
+function back(kind: "error" | "done", message: string): never {
   redirect(`/admin/faculties?${kind}=${encodeURIComponent(message.slice(0, 200))}`);
   throw new Error("unreachable"); // redirect() never returns; this only keeps the compiler happy
 }
@@ -42,7 +42,7 @@ export async function createFacultyAction(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/faculties");
   const count = (parsed as unknown[]).length;
-  back("created", `Created ${name} with ${count} department${count === 1 ? "" : "s"}. Each has Parts 1 to 5 and class codes.`);
+  back("done", `Created ${name} with ${count} department${count === 1 ? "" : "s"}. Each has Parts 1 to 5 and class codes.`);
 }
 
 // Adds departments to a faculty that already exists.
@@ -57,5 +57,49 @@ export async function addDepartmentsAction(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/faculties");
   const count = (parsed as unknown[]).length;
-  back("created", `Added ${count} department${count === 1 ? "" : "s"}. Each has Parts 1 to 5 and class codes.`);
+  back("done", `Added ${count} department${count === 1 ? "" : "s"}. Each has Parts 1 to 5 and class codes.`);
+}
+
+// ---- Editing and deleting ----
+
+export async function renameFacultyAction(formData: FormData): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_rename_faculty", {
+    p_faculty_id: cleanId(formData.get("faculty_id")),
+    p_name: String(formData.get("name") ?? ""),
+  });
+  if (error) back("error", dbMessage(error));
+  revalidatePath("/admin/faculties");
+  back("done", "Faculty renamed.");
+}
+
+export async function updateDepartmentAction(formData: FormData): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_update_department", {
+    p_department_id: cleanId(formData.get("department_id")),
+    p_name: String(formData.get("name") ?? ""),
+    p_code: String(formData.get("code") ?? ""),
+  });
+  if (error) back("error", dbMessage(error));
+  revalidatePath("/admin/faculties");
+  back("done", "Department saved.");
+}
+
+// Deleting needs the word DELETE typed, and the database refuses anything that still has people or content in it.
+export async function deleteDepartmentAction(formData: FormData): Promise<void> {
+  if (String(formData.get("confirm") ?? "").trim() !== "DELETE") back("error", "Type DELETE to confirm.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_delete_department", { p_department_id: cleanId(formData.get("department_id")) });
+  if (error) back("error", dbMessage(error));
+  revalidatePath("/admin/faculties");
+  back("done", "Department deleted.");
+}
+
+export async function deleteFacultyAction(formData: FormData): Promise<void> {
+  if (String(formData.get("confirm") ?? "").trim() !== "DELETE") back("error", "Type DELETE to confirm.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_delete_faculty", { p_faculty_id: cleanId(formData.get("faculty_id")) });
+  if (error) back("error", dbMessage(error));
+  revalidatePath("/admin/faculties");
+  back("done", "Faculty deleted.");
 }

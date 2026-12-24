@@ -7,13 +7,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { addDepartmentsAction, createFacultyAction } from "./actions";
+import {
+  addDepartmentsAction,
+  createFacultyAction,
+  deleteDepartmentAction,
+  deleteFacultyAction,
+  renameFacultyAction,
+  updateDepartmentAction,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Faculties" };
 
 interface ClassRow {
   faculty_id: string;
   faculty: string;
+  department_id: string;
   class_id: string;
   dept_code: string;
   department: string;
@@ -36,8 +44,37 @@ function DepartmentsHelp() {
   );
 }
 
-export default async function AdminFacultiesPage({ searchParams }: { searchParams: Promise<{ error?: string; created?: string }> }) {
-  const { error: actionError, created } = await searchParams;
+// A small closed-by-default panel (used for Edit and Delete under each faculty and department).
+function Panel({ title, danger, children }: { title: string; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <details className="group/panel rounded-xl border border-hairline">
+      <summary className={cn("flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm font-medium", HIDE_MARKER, danger ? "text-urgent" : "text-accent")}>
+        {title}
+        <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open/panel:rotate-180" />
+      </summary>
+      <div className="space-y-3 border-t border-hairline px-3 pb-3 pt-3">{children}</div>
+    </details>
+  );
+}
+
+function ConfirmDelete({ what, action, idName, id }: { what: string; action: (formData: FormData) => Promise<void>; idName: string; id: string }) {
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name={idName} value={id} />
+      <p className="text-sm text-muted">
+        This only works when {what} is completely empty: no students, chats, reps, notices or FAQs. If anything is in use, you will be told exactly what, and
+        nothing is deleted.
+      </p>
+      <Input name="confirm" placeholder="Type DELETE" autoComplete="off" aria-label="Type DELETE to confirm" />
+      <Button type="submit" variant="secondary" className="text-urgent">
+        Delete
+      </Button>
+    </form>
+  );
+}
+
+export default async function AdminFacultiesPage({ searchParams }: { searchParams: Promise<{ error?: string; done?: string }> }) {
+  const { error: actionError, done } = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_classes");
 
@@ -66,9 +103,9 @@ export default async function AdminFacultiesPage({ searchParams }: { searchParam
         </p>
       </div>
 
-      {cleanBanner(created) ? (
+      {cleanBanner(done) ? (
         <p role="status" className="rounded-xl border border-resolved/40 bg-resolved/5 px-3 py-2 text-sm text-resolved">
-          {cleanBanner(created)}
+          {cleanBanner(done)}
         </p>
       ) : null}
       {cleanBanner(actionError) ? (
@@ -130,6 +167,19 @@ export default async function AdminFacultiesPage({ searchParams }: { searchParam
             </summary>
 
             <div className="mt-3 space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <Panel title="Rename faculty">
+                  <form action={renameFacultyAction} className="space-y-3">
+                    <input type="hidden" name="faculty_id" value={fid} />
+                    <Input name="name" defaultValue={list[0].faculty} required maxLength={120} aria-label="Faculty name" autoComplete="off" />
+                    <Button type="submit">Save</Button>
+                  </form>
+                </Panel>
+                <Panel title="Delete faculty" danger>
+                  <ConfirmDelete what="the faculty and all its departments" action={deleteFacultyAction} idName="faculty_id" id={fid} />
+                </Panel>
+              </div>
+
               {depts.map((code) => {
                 const classes = list.filter((r) => r.dept_code === code);
                 const reps = classes.filter((r) => r.class_rep).length;
@@ -182,6 +232,40 @@ export default async function AdminFacultiesPage({ searchParams }: { searchParam
                         </li>
                       ))}
                     </ul>
+
+                    <div className="grid gap-2 border-t border-hairline p-3">
+                      <Panel title="Edit department">
+                        <form action={updateDepartmentAction} className="space-y-3">
+                          <input type="hidden" name="department_id" value={classes[0].department_id} />
+                          <div className="space-y-1.5">
+                            <label className="block text-sm font-medium">Name</label>
+                            <Input name="name" defaultValue={classes[0].department} required maxLength={120} autoComplete="off" />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="block text-sm font-medium">Code</label>
+                            <Input
+                              name="code"
+                              defaultValue={code}
+                              maxLength={5}
+                              pattern="[A-Za-z]{2,5}"
+                              autoCapitalize="characters"
+                              readOnly={students > 0}
+                              className={cn(students > 0 && "opacity-60")}
+                              autoComplete="off"
+                            />
+                            <p className="text-sm text-muted">
+                              {students > 0
+                                ? "The code is locked because this department has students (their class codes start with it). You can still rename it."
+                                : "2 to 5 letters. Changing it remakes this department's class codes, which is safe while it has no students."}
+                            </p>
+                          </div>
+                          <Button type="submit">Save</Button>
+                        </form>
+                      </Panel>
+                      <Panel title="Delete department" danger>
+                        <ConfirmDelete what="the department" action={deleteDepartmentAction} idName="department_id" id={classes[0].department_id} />
+                      </Panel>
+                    </div>
                   </details>
                 );
               })}
