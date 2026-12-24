@@ -76,11 +76,11 @@ Move on only if:
 Upgrade the plans first (section F). Give out the class codes faculty by faculty over a few days, not all at once: the first day many people sign up and that is when problems show. Watch Health closely for the first 3 days. Tell reps how to use the inbox (one chat per student).
 
 ### Bringing a new department or class in (repeat for each)
-Use Admin, **Classes**: it lists all 35 classes with their code, Class Rep, assistants and student count.
+Use Admin, **Faculties**: it groups every department under its faculty (tap a department to open its Parts 1 to 5) with each class's code, Class Rep, assistants and student count. To bring in a new faculty or department, use **Add a faculty** (type the faculty name, then one department per line as `Name, CODE`) or **Add departments to this faculty**; each department automatically gets Parts 1 to 5 and a class code for each.
 1. **Pick the rep first.** Choose a trusted, active student for each Part (a Class Rep is one per department and part). Don't hand out a class's code before it has a rep: students would be told "There is no verified rep for this yet".
-2. **Give the rep candidate the code.** Admin, Classes, **Copy code** for that class, and send it to them privately.
+2. **Give the rep candidate the code.** Admin, Faculties, **Copy code** for that class, and send it to them privately.
 3. **They join and request.** They sign in with Google, join with the code, then Profile, **Request rep access**, Class Rep.
-4. **You approve** in Admin, **Requests**. Check Admin, Classes: the class now shows its rep.
+4. **You approve** in Admin, **Requests**. Check Admin, Faculties: the class now shows its rep.
 5. **The rep invites the class.** The rep copies the code from their Overview and shares it with classmates (students can also share it from their Profile). Optionally approve up to 2 Assistant Class Reps.
 6. **Faculty Rep:** there is one per faculty (needed for questions to the Faculty Rep and for faculty-wide notices). Someone must request it on their Profile and you approve it. Until then, students who choose "Faculty Rep" see that no rep is available.
 7. If a code spreads where it shouldn't, the rep taps Regenerate on Overview. Existing members are unaffected.
