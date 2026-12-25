@@ -42,6 +42,9 @@ Follow `docs/backups-and-restore.md` (2 secrets in GitHub, run the workflow once
 3. In the app, Admin, **Health**: bookmark it. You also receive a phone alert for: database nearly full, phone alerts failing, many wrong class-code attempts, app errors spiking.
 4. Vercel, project **classdesk**, **Speed Insights**: confirm it is Enabled.
 
+### D2. Feedback
+Students and reps can send bug reports, feature ideas and comments from **Profile, Help and feedback** (reps also from Overview, and the error screen links to it). You get an in-app and phone alert for each one, see them in Admin, Requests, **Feedback** (new ones are counted on the button), and can reply: the person gets a notification and sees your reply under "Your messages". Each person can send 5 an hour.
+
 ### E. Legal
 1. Vercel, project, Settings, **Environment Variables**: add `NEXT_PUBLIC_CONTACT_EMAIL` (an address you read) and `NEXT_PUBLIC_OPERATOR_NAME` (your name or organisation). Redeploy.
 2. Open `/privacy` and `/terms` and read them. They are plain-language drafts written from what the app really does. **Have someone with legal knowledge (ideally familiar with the Nigeria Data Protection Act 2023) review them before the full launch.** Also consider whether you must register with the Nigeria Data Protection Commission as a data controller (ask the reviewer).

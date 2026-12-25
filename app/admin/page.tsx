@@ -32,6 +32,9 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
     .order("requested_at", { ascending: false })
     .limit(100);
 
+  const { data: newFeedback } = await supabase.rpc("admin_feedback_new_count");
+  const newCount = typeof newFeedback === "number" ? newFeedback : 0;
+
   const rows = (data ?? []) as unknown as Row[];
   const names = await namesFor(rows.map((r) => r.user_id));
 
@@ -43,9 +46,17 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-10">
-      <Link href="/admin/health" className="inline-flex h-9 items-center rounded-full border border-hairline bg-surface px-4 text-sm font-medium text-accent">
-        System health
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href="/admin/feedback" className="inline-flex h-9 items-center gap-2 rounded-full border border-hairline bg-surface px-4 text-sm font-medium text-accent">
+          Feedback
+          {newCount > 0 ? (
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-accent-contrast">{newCount}</span>
+          ) : null}
+        </Link>
+        <Link href="/admin/health" className="inline-flex h-9 items-center rounded-full border border-hairline bg-surface px-4 text-sm font-medium text-accent">
+          System health
+        </Link>
+      </div>
 
       {error ? (
         <p role="alert" className="rounded-md border border-urgent/40 bg-urgent/5 px-3 py-2 text-sm text-urgent">

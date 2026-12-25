@@ -102,3 +102,7 @@ A matric/JAMB registration number field was built (migrations 015 and 016) and t
 
 ## 11. Editing and deleting faculties and departments (migrations 023 and 024)
 Only the Super Admin can create, rename or delete them (`admin_create_faculty`, `admin_add_departments`, `admin_rename_faculty`, `admin_update_department`, `admin_delete_department`, `admin_delete_faculty`); the table-write privileges stay revoked. Deleting a class would cascade to its notices, FAQs, rep roles and rep chat, so the delete functions refuse unless nothing depends on the department or faculty (`admin_department_usage` lists what is in the way). A department code can change only while it has no students. All changes are rate limited and run as one all-or-nothing step.
+
+## 12. Feedback and error reports (migration 025)
+`feedback` is unreadable through the public API; people send with `submit_feedback` (signed-in only, 5 an hour, 5 to 2000 characters), read only their own with `my_feedback`, and only the Super Admin can list, reply or change status. It stores the page and browser type the message came from. Rows are deleted with the account. Replies create a notification for the sender.
+A bare "Script error." in the error log is not from ClassDesk's own code (it comes from a browser add-on, translation tool or a network that injects scripts); it is now ignored, and other errors record the file and line.

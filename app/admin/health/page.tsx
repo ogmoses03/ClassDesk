@@ -112,14 +112,6 @@ export default async function AdminHealthPage() {
           </ul>
         )}
       </section>
-
-      <section className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-soft)]">
-        <h2 className="font-semibold">Uptime monitor</h2>
-        <p className="mt-1 text-sm text-muted">
-          In your uptime monitor (for example Better Stack), add a monitor for <span className="font-medium text-ink">/api/health</span> on your site with email or phone
-          alerts. It tells you if ClassDesk or its database stops answering.
-        </p>
-      </section>
     </div>
   );
 }

@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       <UL>
         <li><strong>Sign-in details</strong> from your Google account: your name and email address. We never see your Google password.</li>
         <li><strong>Your profile:</strong> your full name, your phone number, and your class (department and part). We do not ask for your matric number, JAMB registration number or any other ID number.</li>
-        <li><strong>Your activity:</strong> the messages you send to your reps and their replies, notifications sent to you, and, if you are a rep, your status and your notices and FAQs.</li>
+        <li><strong>Your activity:</strong> the messages you send to your reps and their replies, notifications sent to you, feedback you send us (with the page you were on and your browser type), and, if you are a rep, your status and your notices and FAQs.</li>
         <li><strong>Moderation records:</strong> if a rep or the Super Admin pauses or removes you, we keep a record of when and why.</li>
         <li><strong>Phone alerts (optional):</strong> if you turn them on, the technical address your phone or browser gives us so we can send alerts, and your browser type.</li>
         <li><strong>Technical records:</strong> error reports (the page you were on and the error text), counters that limit how often an action can be repeated, and normal hosting logs (such as your IP address and browser).</li>

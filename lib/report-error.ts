@@ -2,8 +2,9 @@
 // to the admin instead of silently frustrating students. Safe to call from anywhere in the browser.
 import { createClient } from "@/lib/supabase/client";
 
-// Errors that just mean "the phone has no connection right now" are not bugs.
-const IGNORE = /ResizeObserver|Load failed|Failed to fetch|NetworkError|Network request failed|The network connection was lost|Importing a module script failed|AbortError|cancelled|Non-Error promise rejection/i;
+// Errors that just mean "the phone has no connection right now" are not bugs. A bare "Script error." comes from outside
+// ClassDesk (a browser add-on, a translation tool or something a network injects into pages), so it says nothing useful.
+const IGNORE = /ResizeObserver|Load failed|Failed to fetch|NetworkError|Network request failed|The network connection was lost|Importing a module script failed|AbortError|cancelled|Non-Error promise rejection|^Script error\.?$/i;
 
 export function reportError(error: unknown) {
   try {

@@ -25,6 +25,9 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <a href="/dashboard" className="text-sm font-medium text-accent underline underline-offset-4">
           Go to Updates
         </a>
+        <a href="/dashboard/feedback" className="text-sm text-muted underline underline-offset-4">
+          Tell us what happened
+        </a>
       </div>
     </main>
   );

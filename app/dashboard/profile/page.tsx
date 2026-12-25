@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/viewer";
@@ -143,6 +144,20 @@ export default async function ProfilePage() {
             ) : null}
           </>
         )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">Help and feedback</h2>
+        <Link
+          href="/dashboard/feedback"
+          className="mt-3 flex items-center justify-between gap-3 rounded-3xl bg-surface p-4 shadow-[var(--shadow-soft)]"
+        >
+          <span>
+            <span className="block font-medium">Report a bug, suggest a feature or leave a comment</span>
+            <span className="block text-sm text-muted">It goes straight to the ClassDesk admin.</span>
+          </span>
+          <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-muted" />
+        </Link>
       </section>
 
       <section>
