@@ -26,7 +26,7 @@ export function ChatHeader({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <h1 className="truncate font-serif text-lg font-semibold">{name}</h1>
+          <h1 className="truncate text-lg font-bold">{name}</h1>
           {tag ? (
             <span className="rounded-full bg-accent-tint px-2 py-0.5 text-xs font-medium text-accent">{tag}</span>
           ) : null}

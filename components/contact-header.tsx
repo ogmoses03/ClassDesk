@@ -46,7 +46,7 @@ export function ContactHeader({
         >
           <Avatar name={name} tone="solid" className="size-10 text-base" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-serif text-lg font-semibold">{name}</span>
+            <span className="block truncate text-lg font-bold">{name}</span>
             <span className="block truncate text-sm text-muted">{subtitle}</span>
           </span>
           <ChevronDown

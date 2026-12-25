@@ -90,7 +90,7 @@ export default async function AskPage() {
     history[role] =
       mine.length === 0 ? (
         <div className="rounded-lg border border-dashed border-hairline p-8 text-center">
-          <p className="font-serif text-lg font-semibold">Start a conversation</p>
+          <p className="text-lg font-bold">Start a conversation</p>
           <p className="mt-1 text-muted">
             {reps[role]
               ? `Search the FAQs first, since your answer may already be there. If not, write your question to your ${RECIPIENT_LABEL[role]} below.`

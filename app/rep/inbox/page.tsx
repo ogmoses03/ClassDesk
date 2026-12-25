@@ -108,7 +108,7 @@ export default async function InboxPage({
         />
       ) : (
         <div className="mt-3 rounded-2xl border border-dashed border-hairline p-8 text-center">
-          <p className="font-serif text-lg font-semibold">Nothing here</p>
+          <p className="text-lg font-bold">Nothing here</p>
           <p className="mt-1 text-muted">Messages sent to you will appear here.</p>
         </div>
       )}

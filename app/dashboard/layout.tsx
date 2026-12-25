@@ -69,7 +69,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               {/* The part always stays visible; only a very long department name is shortened. */}
-              <p className="flex items-baseline gap-2 font-serif text-lg font-semibold">
+              <p className="flex items-baseline gap-2 text-lg font-bold">
                 <span className="truncate">{profile.classes.departments.name}</span>
                 <span className="shrink-0 text-sm font-normal text-muted">Part {profile.classes.level}</span>
               </p>

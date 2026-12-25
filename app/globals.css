@@ -44,11 +44,11 @@
   --color-hairline: var(--hairline);
   --color-urgent: var(--urgent);
   --color-resolved: var(--resolved);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* A slightly smaller, more refined type scale. Form fields stay at 16px so iPhones do not zoom in when tapped. */
+/* Type scale. Body text stays compact (15px) while headings step up clearly, so a title, a section heading and the text under it
+   are easy to tell apart. Form fields stay at 16px so iPhones do not zoom in when tapped. */
 @theme {
   /* Softer, larger corners across the whole app. */
   --radius-md: 0.875rem;
@@ -63,18 +63,18 @@
   --text-sm--line-height: 1.5;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.55;
-  --text-lg: 1.0625rem;
-  --text-lg--line-height: 1.45;
-  --text-xl: 1.1875rem;
-  --text-xl--line-height: 1.4;
-  --text-2xl: 1.375rem;
-  --text-2xl--line-height: 1.3;
-  --text-3xl: 1.625rem;
-  --text-3xl--line-height: 1.2;
-  --text-4xl: 2rem;
-  --text-4xl--line-height: 1.15;
-  --text-5xl: 2.5rem;
-  --text-5xl--line-height: 1.1;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 2.375rem;
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1.05;
 }
 
 @layer base {
@@ -109,20 +109,26 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-serif);
-    letter-spacing: -0.01em;
-    line-height: 1.2;
-  }
-
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
 
+
+/* Headings are always bold, with slightly tight letter spacing for a confident, modern look. This sits outside the
+   Tailwind layers on purpose, so it wins over a "font-semibold" left on a heading and every heading stays consistent.
+   Page titles (h1) are the heaviest, section headings (h2) and smaller headings (h3) one step lighter. */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
 
 /* iPhone Home Screen app: with a see-through status bar, iOS launches the app one status-bar short
    (a pale band at the bottom, with the nav bar floating too high until the first drag).

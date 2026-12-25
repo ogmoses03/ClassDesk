@@ -60,7 +60,7 @@ export default async function RepOverviewPage() {
                 href={t.href}
                 className="block rounded-lg border border-hairline bg-surface p-3 hover:bg-accent-tint"
               >
-                <span className="block font-serif text-3xl font-semibold">{t.value}</span>
+                <span className="block text-2xl font-bold">{t.value}</span>
                 <span className="mt-1 block text-sm text-muted">{t.label}</span>
               </Link>
             </li>
@@ -89,7 +89,7 @@ export default async function RepOverviewPage() {
                   {a.classes!.departments.name}, Part {a.classes!.level} ({ROLE_LABEL[a.role]})
                 </p>
                 <div className="mt-1 flex items-center justify-between gap-3">
-                  <p className="select-all font-serif text-2xl font-semibold tracking-widest">
+                  <p className="select-all text-xl font-bold tracking-widest">
                     {codes.get(a.class_id as string) ?? "Not available"}
                   </p>
                   {codes.get(a.class_id as string) ? (

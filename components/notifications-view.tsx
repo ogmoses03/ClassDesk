@@ -39,7 +39,7 @@ export async function NotificationsView() {
 
       {items.length === 0 ? (
         <div className="mt-5 rounded-lg border border-dashed border-hairline p-8 text-center">
-          <p className="font-serif text-lg font-semibold">Nothing new</p>
+          <p className="text-lg font-bold">Nothing new</p>
           <p className="mt-1 text-muted">Replies to your questions and account changes show up here.</p>
         </div>
       ) : (

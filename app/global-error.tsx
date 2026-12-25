@@ -25,7 +25,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
         }}
       >
         <div style={{ maxWidth: 340 }}>
-          <h1 style={{ fontSize: 26, margin: "0 0 12px", fontFamily: "Georgia, serif" }}>ClassDesk could not start</h1>
+          <h1 style={{ fontSize: 26, margin: "0 0 12px", fontWeight: 800 }}>ClassDesk could not start</h1>
           <p style={{ margin: "0 0 24px", color: "#5b6477", lineHeight: 1.5 }}>
             Check your connection and reload. If you are offline, open Updates once while connected so it can be saved.
           </p>

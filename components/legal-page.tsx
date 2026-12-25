@@ -26,7 +26,7 @@ export function LegalPage({ title, children }: { title: string; children: React.
 }
 
 export function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="pt-4 font-serif text-xl font-semibold">{children}</h2>;
+  return <h2 className="pt-4 text-xl font-bold">{children}</h2>;
 }
 
 export function UL({ children }: { children: React.ReactNode }) {

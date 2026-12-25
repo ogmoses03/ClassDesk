@@ -237,7 +237,7 @@ export function InboxClient({
 
         {!waiting && rows.length === 0 && !bucket?.error ? (
           <div className="rounded-2xl border border-dashed border-hairline p-8 text-center">
-            <p className="font-serif text-lg font-semibold">{status === "pending" ? "Nothing waiting" : "Nothing here"}</p>
+            <p className="text-lg font-bold">{status === "pending" ? "Nothing waiting" : "Nothing here"}</p>
             <p className="mt-1 text-muted">Messages sent to you will appear here.</p>
           </div>
         ) : null}

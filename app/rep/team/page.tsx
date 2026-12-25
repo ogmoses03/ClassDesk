@@ -37,7 +37,7 @@ export default async function RepChatsPage() {
 
         {!error && chats.length === 0 ? (
           <div className="rounded-lg border border-dashed border-hairline p-8 text-center">
-            <p className="font-serif text-lg font-semibold">No chats yet</p>
+            <p className="text-lg font-bold">No chats yet</p>
             <p className="mt-1 text-muted">Chats appear once a class has an approved class rep.</p>
           </div>
         ) : null}

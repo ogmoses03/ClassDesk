@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="flex min-h-dvh flex-col pb-32 md:pb-0">
         <header className="sticky top-0 z-10 border-b border-hairline bg-surface/85 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] shadow-[0_10px_28px_-18px_rgba(30,40,80,0.45)] backdrop-blur-xl">
           <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
-            <p className="min-w-0 flex-1 truncate font-serif text-lg font-semibold">Admin panel</p>
+            <p className="min-w-0 flex-1 truncate text-lg font-bold">Admin panel</p>
             <BellLink unread={unread} href="/admin/notifications" />
             <WorkspaceSwitch links={links} />
           </div>

@@ -83,7 +83,7 @@ export function AskForm() {
       {suggestions.length > 0 ? (
         <section aria-live="polite" className="space-y-3 rounded-lg border border-accent/30 bg-accent-tint p-4">
           <div>
-            <h2 className="font-serif text-lg font-semibold">These answers might help</h2>
+            <h2 className="text-lg font-bold">These answers might help</h2>
             <p className="text-sm text-muted">Check them before you send your question.</p>
           </div>
           {suggestions.map((s) => (

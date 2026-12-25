@@ -157,7 +157,7 @@ export default async function AdminFacultiesPage({ searchParams }: { searchParam
           <details key={fid} open className="group/fac">
             <summary className={cn("flex cursor-pointer items-center justify-between gap-3 py-1", HIDE_MARKER)}>
               <span className="min-w-0">
-                <span className="block font-serif text-xl font-semibold">{list[0].faculty}</span>
+                <span className="block text-xl font-bold">{list[0].faculty}</span>
                 <span className="block text-sm text-muted">
                   {depts.length} department{depts.length === 1 ? "" : "s"} · {facultyReps} of {list.length} classes have a rep · {facultyStudents} student
                   {facultyStudents === 1 ? "" : "s"}

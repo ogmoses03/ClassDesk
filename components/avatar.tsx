@@ -19,7 +19,7 @@ export function Avatar({
     <span
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full font-serif font-semibold",
+        "flex shrink-0 items-center justify-center rounded-full font-bold",
         tone === "solid" ? "bg-accent text-accent-contrast" : "bg-accent-tint text-accent",
         className,
       )}

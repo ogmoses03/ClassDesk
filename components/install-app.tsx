@@ -41,7 +41,7 @@ export function InstallApp() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon-192.png" alt="" width={52} height={52} className="size-13 shrink-0 rounded-2xl" />
         <div className="min-w-0">
-          <p className="font-serif text-lg font-semibold">
+          <p className="text-lg font-bold">
             {mode === "installed" ? "ClassDesk is on your home screen" : "Install ClassDesk"}
           </p>
           <p className="text-sm text-muted">

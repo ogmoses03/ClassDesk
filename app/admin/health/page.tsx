@@ -39,7 +39,7 @@ function Stat({ label, value, note, warn }: { label: string; value: string | num
   return (
     <div className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-soft)]">
       <p className="text-sm text-muted">{label}</p>
-      <p className={cn("mt-1 font-serif text-2xl font-semibold", warn && "text-urgent")}>{value}</p>
+      <p className={cn("mt-1 text-2xl font-bold", warn && "text-urgent")}>{value}</p>
       {note ? <p className="mt-0.5 text-xs text-muted">{note}</p> : null}
     </div>
   );

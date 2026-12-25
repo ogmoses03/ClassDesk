@@ -132,7 +132,7 @@ export default async function HomePage() {
             <span className="inline-flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/icons/logo-mark.png" alt="" width={36} height={36} className="size-9 rounded-xl" />
-              <span className="font-serif text-2xl font-semibold tracking-tight">ClassDesk</span>
+              <span className="text-xl font-extrabold tracking-tight">ClassDesk</span>
             </span>
             <div className="flex items-center gap-1">
               <Link href="/login" className="rounded-md px-3 py-2 text-sm font-medium hover:bg-white/10">
@@ -152,7 +152,7 @@ export default async function HomePage() {
               <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium">
                 Built for Obafemi Awolowo University
               </span>
-              <h1 className="mt-5 text-4xl font-semibold md:text-5xl">
+              <h1 className="mt-5 text-3xl sm:text-4xl md:text-5xl">
                 Class updates made clear, answers made once.
               </h1>
               <p className="mt-5 max-w-md text-lg text-[#dbe3f3]">
@@ -185,7 +185,7 @@ export default async function HomePage() {
                   </span>
                   <span className="rounded-full bg-[#e8ecf4] px-2.5 py-0.5 text-[#1f3a6e]">Registration</span>
                 </div>
-                <p className="mt-3 font-serif text-lg font-semibold">Part 3 registration closes Friday</p>
+                <p className="mt-3 text-lg font-bold">Part 3 registration closes Friday</p>
                 <p className="mt-1 text-sm text-[#565b6b]">
                   Complete your online registration before 5 pm, then bring your clearance slip to the department office.
                 </p>
@@ -246,7 +246,7 @@ export default async function HomePage() {
               {tiles.map((t) => (
                 <div key={t.label} className="flex flex-col rounded-2xl bg-white/10 p-4">
                   <dt className="order-2 text-sm text-[#dbe3f3]">{t.label}</dt>
-                  <dd className="font-serif text-4xl font-semibold">{t.value}</dd>
+                  <dd className="text-3xl font-bold md:text-4xl">{t.value}</dd>
                 </div>
               ))}
             </dl>
@@ -278,7 +278,7 @@ export default async function HomePage() {
         <ol className="mt-8 grid gap-3 md:grid-cols-3">
           {steps.map((s, i) => (
             <li key={s.title} className="rounded-2xl border border-hairline bg-surface p-5">
-              <span className="flex size-10 items-center justify-center rounded-full bg-accent font-serif text-lg font-semibold text-accent-contrast">
+              <span className="flex size-10 items-center justify-center rounded-full bg-accent text-lg font-bold text-accent-contrast">
                 {i + 1}
               </span>
               <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>

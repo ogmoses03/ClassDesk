@@ -25,7 +25,7 @@ function ClassCodeField() {
         spellCheck={false}
         placeholder="SWE3-K7M2QP"
         aria-describedby="class_code-hint"
-        className="h-14 text-center font-serif text-2xl font-semibold uppercase tracking-widest placeholder:font-normal placeholder:tracking-normal"
+        className="h-14 text-center text-xl font-bold uppercase tracking-widest placeholder:font-normal placeholder:tracking-normal"
       />
       <p id="class_code-hint" className="text-sm text-muted">
         Your class rep gives you this code. It sets your department and part for you.

@@ -92,7 +92,7 @@ export default async function ProfilePage() {
           <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-hairline bg-surface px-4 py-3">
             <div>
               <p className="text-sm text-muted">Your class code</p>
-              <p className="select-all font-serif text-xl font-semibold tracking-widest">{classCode}</p>
+              <p className="select-all text-xl font-bold tracking-widest">{classCode}</p>
               <p className="mt-0.5 text-sm text-muted">Share it with classmates in your department and part.</p>
             </div>
             <CopyButton text={classCode} label="Copy code" />

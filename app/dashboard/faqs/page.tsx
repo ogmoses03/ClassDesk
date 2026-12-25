@@ -113,7 +113,7 @@ export default async function FaqsPage({
 
         {!failed && faqs.length === 0 ? (
           <div className="rounded-lg border border-dashed border-hairline p-8 text-center">
-            <p className="font-serif text-lg font-semibold">
+            <p className="text-lg font-bold">
               {query ? "No matching answers" : "No FAQs yet"}
             </p>
             <p className="mt-1 text-muted">

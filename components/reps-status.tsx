@@ -73,7 +73,7 @@ export function RepsStatus({ reps, askHref }: { reps: RepSummary[]; askHref?: st
           className="absolute left-0 top-full z-40 mt-2 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_18px_40px_-18px_rgba(20,22,28,0.35)]"
         >
           <div className="border-b border-hairline px-4 py-3">
-            <p className="font-serif text-lg font-semibold">Reps status</p>
+            <p className="text-lg font-bold">Reps status</p>
             <p className="text-sm text-muted">Who is available right now</p>
           </div>
 

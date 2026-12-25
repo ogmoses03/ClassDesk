@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { InstallBanner } from "@/components/install-banner";
 import { PwaBoot } from "@/components/pwa-boot";
 import { NavigationProgress } from "@/components/navigation-progress";
@@ -8,15 +8,10 @@ import { ErrorWatch } from "@/components/error-watch";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
-const inter = Inter({
+// One clean, modern font for the whole app. Hierarchy comes from size and weight (headings bold, text regular).
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  variable: "--font-source-serif",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -60,7 +55,7 @@ const themeScript = `try{var t=localStorage.getItem("classdesk-theme");document.
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${sourceSerif.variable}`}>
+    <html lang="en" suppressHydrationWarning className={jakarta.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
