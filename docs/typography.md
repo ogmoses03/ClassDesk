@@ -5,13 +5,13 @@
 **Hierarchy comes from size and weight, not from a second font**
 | Role | Size | Weight |
 |---|---|---|
-| Page title (h1) | 28px (`text-2xl`) | 800 |
-| Big display (landing, onboarding) | 34 to 48px (`text-3xl` to `text-5xl`) | 800 |
-| Section heading (h2) | 23px (`text-xl`) or 19px (`text-lg`) | 700 |
-| Smaller heading / card title (h3, titles) | 19px (`text-lg`) | 700 |
-| Body text | 15px (`text-base`) | 400, names and labels 500 to 600 |
-| Secondary text / descriptions | 13px (`text-sm`), muted colour | 400 |
-| Tiny labels | 12px (`text-xs`) | 500 |
+| Page title (h1) | 26px (`text-2xl`) | 800 |
+| Big display (landing, onboarding) | 32 to 46px (`text-3xl` to `text-5xl`) | 800 |
+| Section heading (h2) | 21px (`text-xl`) or 17px (`text-lg`) | 700 |
+| Smaller heading / card title (h3, titles) | 17px (`text-lg`) | 700 |
+| Body text | 14px (`text-base`) | 400, names and labels 500 to 600 |
+| Secondary text / descriptions | 12px (`text-sm`), muted colour | 400 |
+| Tiny labels | 11px (`text-xs`) | 500 |
 
 Headings (h1 to h3) are always bold with slightly tight spacing: `h1, h2, h3` rules in `globals.css` sit outside Tailwind's layers on purpose, so a leftover `font-semibold` cannot make one heading lighter than another. Card titles that are not heading tags use `font-bold`.
 
